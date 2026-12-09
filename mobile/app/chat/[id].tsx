@@ -11,17 +11,22 @@ import {
   ActivityIndicator,
   Modal,
   ScrollView,
+  Image,
+  Alert,
 } from 'react-native';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import {
   getConversationMessages,
   sendMessage,
   getMachines,
   disambiguate,
+  getApexStatus,
   type ConversationMessage,
 } from '@/lib/api';
-import type { Message, Machine, DisambiguationOption } from '@/lib/types';
+import { detectDeviceCapabilities } from '@/lib/device-capabilities';
+import type { Message, Machine, DisambiguationOption, ApexStatusData } from '@/lib/types';
 import { useLanguage } from '@/lib/language-context';
 import { colors, borderRadius, spacing, shadows } from '@/lib/theme';
 import ConfidenceBadge from '@/components/common/ConfidenceBadge';
@@ -40,6 +45,13 @@ function UserBubble({ message }: { message: Message }) {
   return (
     <View style={styles.userBubbleWrap}>
       <View style={styles.userBubble}>
+        {message.image_data ? (
+          <Image
+            source={{ uri: message.image_data }}
+            style={styles.userBubbleImage}
+            resizeMode="cover"
+          />
+        ) : null}
         <Text style={styles.userBubbleText}>{message.content}</Text>
       </View>
     </View>
@@ -55,6 +67,7 @@ function AssistantBubble({
 }) {
   const resp = message.response;
   const { t } = useLanguage();
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   return (
     <View style={styles.asstBubbleWrap}>
@@ -84,6 +97,42 @@ function AssistantBubble({
 
         {resp ? (
           <>
+            {resp.safety_validation && (resp.safety_validation.loto_required || resp.safety_validation.safety_notice) && (
+              <View style={styles.lotoBanner}>
+                <Ionicons name="shield-checkmark" size={14} color={colors.error} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.lotoTitle}>
+                    {resp.safety_validation.loto_required ? 'LOTO SAFETY GATE MANDATORY' : 'HUMAN VERIFICATION REQUIRED'}
+                  </Text>
+                  {resp.safety_validation.safety_notice ? (
+                    <Text style={styles.lotoText}>{resp.safety_validation.safety_notice}</Text>
+                  ) : null}
+                </View>
+              </View>
+            )}
+
+            {resp.visual_analysis && (
+              <View style={styles.visualBox}>
+                <View style={styles.visualHeader}>
+                  <Ionicons name="camera-outline" size={13} color={colors.accentCyan} />
+                  <Text style={styles.visualTitle}>
+                    {resp.visual_analysis.available ? 'APEX Visual Observation' : 'APEX Vision Unavailable'}
+                  </Text>
+                  {resp.visual_analysis.image_quality && resp.visual_analysis.image_quality !== 'unknown' ? (
+                    <Text style={styles.visualQuality}>{resp.visual_analysis.image_quality.toUpperCase()}</Text>
+                  ) : null}
+                </View>
+                {resp.visual_analysis.observed_in_image ? (
+                  <Text style={styles.visualBody}>{resp.visual_analysis.observed_in_image}</Text>
+                ) : null}
+                {resp.visual_analysis.inferred_or_uncertain?.length > 0 ? (
+                  <Text style={styles.visualUncertain}>
+                    {resp.visual_analysis.inferred_or_uncertain.map((u) => `• ${u}`).join('\n')}
+                  </Text>
+                ) : null}
+              </View>
+            )}
+
             {resp.error_meaning && (
               <View style={styles.errorMeaningBox}>
                 <Ionicons name="information-circle" size={14} color={colors.accentCyan} />
@@ -139,6 +188,51 @@ function AssistantBubble({
               </View>
             )}
 
+            {resp.inspection_summary && (
+              <View style={styles.summaryCard}>
+                <TouchableOpacity
+                  style={styles.summaryHeader}
+                  onPress={() => setSummaryOpen((v) => !v)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="clipboard-outline" size={14} color={colors.accentCyan} />
+                  <Text style={styles.summaryTitle}>Inspection Summary</Text>
+                  <View style={styles.summaryBadge}>
+                    <Text style={styles.summaryBadgeText}>{resp.inspection_summary.severity.level}</Text>
+                  </View>
+                  <Ionicons
+                    name={summaryOpen ? 'chevron-up' : 'chevron-down'}
+                    size={14}
+                    color={colors.muted}
+                  />
+                </TouchableOpacity>
+                {summaryOpen && (
+                  <View style={styles.summaryBody}>
+                    <Text style={styles.summaryLine}>
+                      Equipment: {resp.inspection_summary.equipment.name || resp.inspection_summary.equipment.detected_brand || 'Unspecified'}
+                      {resp.inspection_summary.equipment.fault_code ? ` · Code ${resp.inspection_summary.equipment.fault_code}` : ''}
+                    </Text>
+                    <Text style={styles.summaryLine}>
+                      Severity: {resp.inspection_summary.severity.level} — {resp.inspection_summary.severity.basis}
+                    </Text>
+                    <Text style={styles.summaryLine}>
+                      LOTO: {resp.inspection_summary.safety_requirements.loto_required ? 'MANDATORY' : 'Follow site rules'} · Human verification required
+                    </Text>
+                    {resp.inspection_summary.image_quality_and_limitations.limitations.length > 0 && (
+                      <Text style={styles.summaryWarn}>
+                        Limitations: {resp.inspection_summary.image_quality_and_limitations.limitations.join(' ')}
+                      </Text>
+                    )}
+                    {resp.inspection_summary.manual_references.length > 0 && (
+                      <Text style={styles.summaryRef}>
+                        Manuals: {resp.inspection_summary.manual_references.map((r) => `${r.manual_name} (p.${r.page_start}-${r.page_end})`).join(', ')}
+                      </Text>
+                    )}
+                  </View>
+                )}
+              </View>
+            )}
+
             {resp.follow_up_suggestions && resp.follow_up_suggestions.length > 0 && (
               <View style={styles.suggestionsRow}>
                 {resp.follow_up_suggestions.slice(0, 3).map((sugg, idx) => (
@@ -179,12 +273,65 @@ export default function ChatScreen() {
   const [machines, setMachines] = useState<Machine[]>([]);
   const [selectedMachine, setSelectedMachine] = useState<string | null>(machineId || null);
   const [selectedModel, setSelectedModel] = useState<string | null>(
-    modelId && modelId !== 'auto' ? modelId : null
+    modelId && modelId !== 'auto' ? modelId : 'apex'
   );
+  const [attachedImage, setAttachedImage] = useState<string | null>(null);
+  const [imageQuality, setImageQuality] = useState<number>(0.72);
+  const [apexStatus, setApexStatus] = useState<ApexStatusData | null>(null);
   const [disambigOptions, setDisambigOptions] = useState<DisambiguationOption[]>([]);
   const [pendingQuery, setPendingQuery] = useState<string | null>(null);
   const [showDisambig, setShowDisambig] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
+
+  useEffect(() => {
+    detectDeviceCapabilities()
+      .then((profile) => setImageQuality(profile.recommendedImageQuality))
+      .catch(() => {});
+    getApexStatus()
+      .then(setApexStatus)
+      .catch(() => setApexStatus(null));
+  }, []);
+
+  async function pickPhoto(useCamera: boolean) {
+    try {
+      const perm = useCamera
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert(
+          'Permission Required',
+          useCamera
+            ? 'Camera access is needed to capture equipment photos for APEX inspection.'
+            : 'Photo library access is needed to attach equipment images.'
+        );
+        return;
+      }
+
+      const opts: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: imageQuality,
+        base64: true,
+        allowsEditing: false,
+      };
+      const result = useCamera
+        ? await ImagePicker.launchCameraAsync(opts)
+        : await ImagePicker.launchImageLibraryAsync(opts);
+
+      if (!result.canceled && result.assets?.[0]) {
+        const asset = result.assets[0];
+        if (asset.base64) {
+          const mime = asset.mimeType || 'image/jpeg';
+          setAttachedImage(`data:${mime};base64,${asset.base64}`);
+          setSelectedModel('apex');
+        }
+      }
+    } catch (err) {
+      Alert.alert(
+        'Photo Capture Failed',
+        err instanceof Error ? err.message : 'Unable to capture or read image.'
+      );
+    }
+  }
 
   useEffect(() => {
     navigation.setOptions({
@@ -215,15 +362,22 @@ export default function ChatScreen() {
 
   async function handleSend(overrideQuery?: string) {
     const textToSend = overrideQuery || input;
-    if (!textToSend.trim() || sending) return;
-    const query = textToSend.trim();
-    if (!overrideQuery) setInput('');
+    const imageToSend = overrideQuery ? undefined : attachedImage || undefined;
+    if ((!textToSend.trim() && !imageToSend) || sending) return;
+    const query =
+      textToSend.trim() ||
+      'Inspect this equipment photo for visible components, fault codes, and diagnostic guidance.';
+    if (!overrideQuery) {
+      setInput('');
+      setAttachedImage(null);
+    }
     setSending(true);
 
     const tempUserMsg: Message = {
       id: `temp-${Date.now()}`,
       role: 'user',
       content: query,
+      image_data: imageToSend,
       timestamp: new Date().toISOString(),
     };
     setMessages((prev) => [...prev, tempUserMsg]);
@@ -239,7 +393,9 @@ export default function ChatScreen() {
         id,
         backendQuery,
         selectedMachine ?? undefined,
-        selectedModel || undefined
+        selectedModel || 'apex',
+        imageToSend,
+        !autoDetect ? language : undefined
       );
       if (resp.disambiguation_options && resp.disambiguation_options.length > 0) {
         setDisambigOptions(resp.disambiguation_options);
@@ -399,8 +555,48 @@ export default function ChatScreen() {
         }
       />
 
+      {/* APEX Unavailable Non-Blocking Banner */}
+      {apexStatus && !apexStatus.available && (
+        <View style={styles.apexWarnBar}>
+          <Ionicons name="alert-circle-outline" size={14} color={colors.warning} />
+          <Text style={styles.apexWarnText}>
+            APEX image analysis unavailable on server · Text & OEM manual search remain active
+          </Text>
+        </View>
+      )}
+
+      {/* Attached Photo Preview */}
+      {attachedImage && (
+        <View style={styles.attachBar}>
+          <Image source={{ uri: attachedImage }} style={styles.attachThumb} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.attachTitle}>Equipment photo ready for APEX</Text>
+            <Text style={styles.attachSub}>Compressed for fast mobile upload</Text>
+          </View>
+          <TouchableOpacity onPress={() => setAttachedImage(null)} style={styles.attachRemove}>
+            <Ionicons name="close-circle" size={20} color={colors.muted} />
+          </TouchableOpacity>
+        </View>
+      )}
+
       {/* Input Bar */}
       <View style={styles.inputBar}>
+        <TouchableOpacity
+          style={styles.mediaBtn}
+          onPress={() => pickPhoto(true)}
+          disabled={sending}
+          accessibilityLabel="Capture equipment photo"
+        >
+          <Ionicons name="camera-outline" size={20} color={colors.accentCyan} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.mediaBtn}
+          onPress={() => pickPhoto(false)}
+          disabled={sending}
+          accessibilityLabel="Upload equipment photo"
+        >
+          <Ionicons name="image-outline" size={20} color={colors.accent} />
+        </TouchableOpacity>
         <TextInput
           style={styles.input}
           value={input}
@@ -412,9 +608,9 @@ export default function ChatScreen() {
           editable={!sending}
         />
         <TouchableOpacity
-          style={[styles.sendBtn, (!input.trim() || sending) && styles.sendBtnDisabled]}
+          style={[styles.sendBtn, ((!input.trim() && !attachedImage) || sending) && styles.sendBtnDisabled]}
           onPress={() => handleSend()}
-          disabled={!input.trim() || sending}
+          disabled={(!input.trim() && !attachedImage) || sending}
         >
           {sending ? (
             <ActivityIndicator color="#fff" size="small" />
@@ -832,5 +1028,177 @@ const styles = StyleSheet.create({
   cancelText: {
     color: colors.muted,
     fontSize: 15,
+  },
+  userBubbleImage: {
+    width: 210,
+    height: 140,
+    borderRadius: borderRadius.md,
+    marginBottom: 8,
+  },
+  lotoBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.4)',
+    borderRadius: borderRadius.md,
+    padding: 10,
+    marginBottom: 10,
+  },
+  lotoTitle: {
+    color: colors.error,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+    marginBottom: 2,
+  },
+  lotoText: {
+    color: colors.text,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  visualBox: {
+    backgroundColor: 'rgba(6, 182, 212, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(6, 182, 212, 0.25)',
+    borderRadius: borderRadius.md,
+    padding: 10,
+    marginBottom: 10,
+    gap: 4,
+  },
+  visualHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  visualTitle: {
+    color: colors.accentCyan,
+    fontSize: 11,
+    fontWeight: '700',
+    flex: 1,
+  },
+  visualQuality: {
+    color: colors.muted,
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  visualBody: {
+    color: colors.text,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  visualUncertain: {
+    color: colors.warning,
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 2,
+  },
+  apexWarnBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(245, 158, 11, 0.3)',
+  },
+  apexWarnText: {
+    color: colors.warning,
+    fontSize: 11,
+    flex: 1,
+  },
+  attachBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: colors.surfaceElevated,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  attachThumb: {
+    width: 44,
+    height: 44,
+    borderRadius: borderRadius.sm,
+  },
+  attachTitle: {
+    color: colors.text,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  attachSub: {
+    color: colors.muted,
+    fontSize: 11,
+  },
+  attachRemove: {
+    padding: 4,
+  },
+  mediaBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: borderRadius.md,
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: colors.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  summaryCard: {
+    marginTop: 10,
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: borderRadius.md,
+    overflow: 'hidden',
+  },
+  summaryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  summaryTitle: {
+    color: colors.text,
+    fontSize: 12,
+    fontWeight: '700',
+    flex: 1,
+  },
+  summaryBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: 'rgba(6, 182, 212, 0.14)',
+  },
+  summaryBadgeText: {
+    color: colors.accentCyan,
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  summaryBody: {
+    paddingHorizontal: 10,
+    paddingBottom: 10,
+    gap: 4,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: 8,
+  },
+  summaryLine: {
+    color: colors.textSecondary,
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  summaryWarn: {
+    color: colors.warning,
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  summaryRef: {
+    color: colors.accent,
+    fontSize: 11,
+    lineHeight: 16,
   },
 });

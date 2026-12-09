@@ -34,12 +34,19 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        INSTALL_APEX: ${INSTALL_APEX:-false}
     env_file: .env
     environment:
       POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/0
+      APEX_ENABLED: ${APEX_ENABLED:-true}
+      APEX_MODEL_PATH: ${APEX_MODEL_PATH:-/app/models/APEX/MENDX_stable_finetuned}
+      APEX_PRELOAD: ${APEX_PRELOAD:-false}
     volumes:
       - uploads_data:/app/uploads
+      - chroma_data:/app/chroma_db
+      - ./models/APEX:/app/models/APEX:ro
     ports:
       - "8000:8000"
     depends_on:
@@ -48,18 +55,22 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 15s
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        INTERNAL_API_URL: ${INTERNAL_API_URL:-http://api:8000}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
     environment:
-      NEXT_PUBLIC_API_URL: ""
-      INTERNAL_API_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+      INTERNAL_API_URL: ${INTERNAL_API_URL:-http://api:8000}
     ports:
       - "3000:3000"
     depends_on:
@@ -69,3 +80,4 @@ volumes:
   postgres_data:
   redis_data:
   uploads_data:
+  chroma_data:

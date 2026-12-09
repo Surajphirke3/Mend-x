@@ -65,7 +65,7 @@ export default function SystemStatusPage() {
 
   const getStatusBadge = (status?: string) => {
     const s = (status || "").toLowerCase();
-    if (s === "online" || s === "connected" || s === "operational") {
+    if (s === "online" || s === "connected" || s === "operational" || s === "ready" || s === "standby" || s === "configured" || s === "active") {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -73,7 +73,7 @@ export default function SystemStatusPage() {
         </span>
       );
     }
-    if (s.includes("fallback") || s.includes("in-memory") || s.includes("degraded")) {
+    if (s.includes("fallback") || s.includes("in-memory") || s.includes("degraded") || s === "loading" || s === "disabled") {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/30">
           <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
@@ -91,8 +91,8 @@ export default function SystemStatusPage() {
 
   const isSystemHealthy =
     data &&
-    (data.chromadb?.status === "online" || data.chromadb?.status.includes("fallback")) &&
-    (data.database?.status === "connected" || data.database?.status.includes("sqlite"));
+    (data.chromadb?.status === "connected" || data.chromadb?.status === "online" || data.chromadb?.status.includes("fallback")) &&
+    (data.database?.status === "online" || data.database?.status === "connected" || data.database?.status.includes("sqlite"));
 
   return (
     <ConsoleLayout>
@@ -238,6 +238,48 @@ export default function SystemStatusPage() {
                 <span className="text-muted-foreground">{t("ui.p.status.conn")}</span>
                 <span className="font-mono text-emerald-500">{t("ui.p.status.pool")}</span>
               </div>
+            </div>
+          </div>
+
+          {/* Local Fine-Tuned APEX Vision Engine */}
+          <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Layers className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                <h3 className="font-bold text-foreground">APEX Vision Model</h3>
+              </div>
+              {getStatusBadge(data?.apex?.status || "unavailable")}
+            </div>
+            <div className="space-y-3 text-xs">
+              <div className="flex justify-between py-1.5 border-b border-border/70">
+                <span className="text-muted-foreground">Checkpoint</span>
+                <span className="font-mono font-bold text-foreground">
+                  {data?.apex?.checkpoint_name || "MENDX_stable_finetuned"}
+                </span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-border/70">
+                <span className="text-muted-foreground">Architecture</span>
+                <span className="font-mono text-foreground">
+                  SmolVLM2-500M ({data?.apex?.parameters || "~507M"})
+                </span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-border/70">
+                <span className="text-muted-foreground">Execution Device</span>
+                <span className="font-mono text-emerald-500 uppercase">
+                  {data?.apex?.device || "auto"}
+                </span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-muted-foreground">Avg Inference / Cache</span>
+                <span className="font-mono text-foreground">
+                  {data?.apex?.avg_latency_ms ? `${data.apex.avg_latency_ms} ms` : "Standby"} · {data?.apex?.cache_entries ?? 0} cached
+                </span>
+              </div>
+              {data?.apex?.reason && (
+                <p className="text-[11px] text-amber-600 dark:text-amber-400 pt-1">
+                  {data.apex.reason}
+                </p>
+              )}
             </div>
           </div>
 

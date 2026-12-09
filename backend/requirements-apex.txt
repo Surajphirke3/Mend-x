@@ -1,0 +1,10 @@
+# Optional local APEX multimodal runtime dependencies (SmolVLM2-500M · MENDX_stable_finetuned)
+# Install into backend venv or pass --build-arg INSTALL_APEX=true in Docker when hosting APEX locally.
+# On CUDA GPUs, install the matching CUDA wheel for torch from https://download.pytorch.org/whl/cu128.
+torch>=2.5.0
+transformers>=4.49.0
+safetensors>=0.4.5
+accelerate>=1.0.0
+pillow>=10.0.0
+num2words>=0.5.13
+psutil>=6.0.0

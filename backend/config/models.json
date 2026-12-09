@@ -1,5 +1,19 @@
 {
   "providers": {
+    "apex_local": {
+      "enabled": true,
+      "default_model": "apex",
+      "models": [
+        {
+          "id": "apex",
+          "name": "APEX (Fine-Tuned SmolVLM2-500M · MENDX_stable_finetuned)",
+          "type": "multimodal_vision",
+          "max_tokens": 160,
+          "speed": "local_gpu_or_cpu",
+          "supports_vision": true
+        }
+      ]
+    },
     "ollama": {
       "enabled": true,
       "default_model": "gpt-oss:20b",

@@ -7,18 +7,30 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.services.ai.apex_vision import get_apex_vision_service
 
 logger = get_logger("ai.ocr")
 
-# Regex to identify industrial error codes (e.g. Alarm 102, F01043, F004, E101, ERR-02)
+# Regex to identify industrial error codes (e.g. Alarm 102, F01043, F30899, F004, E101, ERR-02)
 ERROR_CODE_REGEX = re.compile(
     r"\b(?:ALARM|FAULT|ERR|ERROR|CODE)?\s*([A-Z]{0,3}[-_]?\d{2,6}[A-Z]?)\b",
     re.IGNORECASE,
 )
 
 MACHINE_BRAND_KEYWORDS = [
-    "siemens", "sinamics", "haas", "allen-bradley", "powerflex", 
-    "gsk", "parker", "dorner", "fanuc", "mitsubishi", "yaskawa", "abb"
+    "siemens",
+    "sinamics",
+    "haas",
+    "allen-bradley",
+    "powerflex",
+    "gsk",
+    "parker",
+    "dorner",
+    "fanuc",
+    "mitsubishi",
+    "yaskawa",
+    "abb",
+    "kuka",
 ]
 
 
@@ -36,58 +48,121 @@ def _clean_base64_data_url(image_data: str) -> tuple[str, str, bytes]:
     return mime_type, data_url, raw_bytes
 
 
-async def extract_visual_fault_data(image_data: str) -> dict[str, Any]:
+async def extract_visual_fault_data(
+    image_data: str,
+    user_query: str = "",
+) -> dict[str, Any]:
     """
-    Extracts visible text, error codes, and machine branding from an uploaded equipment photo.
-    Uses Google Gemini Vision (gemini-2.5-flash) for instant high-resolution OCR, with
-    regex post-processing for industrial fault codes.
-    
-    Returns:
-        {
-            "error_code": str | None,
-            "machine_brand": str | None,
-            "extracted_text": str,
-            "summary": str
-        }
+    Analyze an uploaded equipment photo or technical diagram.
+
+    Strategy 1 (Primary): Local fine-tuned APEX multimodal checkpoint (SmolVLM2-500M · MENDX_stable_finetuned).
+    Strategy 2 (Fallback): Google Gemini Vision (only when APEX is unavailable/disabled and GEMINI_API_KEY is configured).
+
+    Never fabricates observations or fault codes when visual models are unavailable.
     """
     if not image_data or len(image_data) < 50:
-        return {"error_code": None, "machine_brand": None, "extracted_text": "", "summary": ""}
+        return {
+            "available": False,
+            "provider": "invalid_input",
+            "error_code": None,
+            "machine_brand": None,
+            "extracted_text": "",
+            "visual_observation": "",
+            "summary": "No valid image data was provided.",
+            "image_quality": "poor",
+            "quality_warnings": ["Image payload is empty or too short."],
+            "uncertainty_flags": ["Image payload is empty or too short."],
+            "requires_human_verification": True,
+        }
 
     try:
-        mime_type, data_url, raw_bytes = _clean_base64_data_url(image_data)
+        mime_type, _data_url, raw_bytes = _clean_base64_data_url(image_data)
     except Exception as exc:
         logger.warning("ocr.invalid_base64", error=str(exc))
-        return {"error_code": None, "machine_brand": None, "extracted_text": "", "summary": ""}
+        return {
+            "available": False,
+            "provider": "invalid_input",
+            "error_code": None,
+            "machine_brand": None,
+            "extracted_text": "",
+            "visual_observation": "",
+            "summary": "Could not decode uploaded image.",
+            "image_quality": "poor",
+            "quality_warnings": ["Invalid base64 image encoding."],
+            "uncertainty_flags": ["Invalid image encoding."],
+            "requires_human_verification": True,
+        }
 
-    result = {
+    # SVG fallback captures (e.g. browser simulator) cannot be decoded by PIL directly
+    if mime_type == "image/svg+xml":
+        return {
+            "available": False,
+            "provider": "unsupported_format",
+            "error_code": None,
+            "machine_brand": None,
+            "extracted_text": "",
+            "visual_observation": "",
+            "summary": "SVG images are not supported for APEX vision inspection. Please upload or capture a JPEG/PNG photo.",
+            "unavailable_reason": "Unsupported image format (SVG). Upload a real JPEG, PNG, or WebP photo.",
+            "image_quality": "poor",
+            "quality_warnings": ["SVG vector format is not supported by the vision encoder."],
+            "uncertainty_flags": ["Please upload a real JPEG or PNG photograph."],
+            "requires_human_verification": True,
+        }
+
+    # ── Strategy 1: Local Fine-Tuned APEX (SmolVLM2-500M) ─────────────
+    apex_service = get_apex_vision_service()
+    apex_status = apex_service.get_status()
+    if apex_status["available"]:
+        apex_res = await apex_service.analyze_image(raw_bytes, user_query=user_query)
+        if apex_res.get("available"):
+            logger.info(
+                "ocr.apex_vision_success",
+                device=apex_res.get("device"),
+                latency_ms=apex_res.get("latency_ms"),
+                from_cache=apex_res.get("from_cache"),
+                quality=apex_res.get("image_quality"),
+                error_code=apex_res.get("error_code"),
+                brand=apex_res.get("machine_brand"),
+            )
+            return apex_res
+        logger.warning("ocr.apex_vision_failed", reason=apex_res.get("unavailable_reason"))
+
+    # ── Strategy 2: Optional Gemini Vision Fallback (if configured) ───
+    result: dict[str, Any] = {
+        "available": False,
+        "provider": "unavailable",
+        "model_used": None,
         "error_code": None,
         "machine_brand": None,
         "extracted_text": "",
-        "summary": "",
+        "visual_observation": "",
+        "summary": "APEX visual inspection is currently unavailable on this server.",
+        "unavailable_reason": apex_status.get("reason") or "APEX local model is not available.",
+        "image_quality": "unknown",
+        "quality_warnings": [],
+        "uncertainty_flags": [
+            apex_status.get("reason") or "Visual AI service is unavailable; inspect equipment manually."
+        ],
+        "requires_human_verification": True,
     }
 
-    # ── Strategy 1: Google Gemini Vision (gemini-2.5-flash) ────────────
     gemini_key = (settings.GEMINI_API_KEY or "").strip()
     if gemini_key and gemini_key not in ("placeholder", ""):
         try:
             import google.generativeai as genai
 
             genai.configure(api_key=gemini_key)
-            model = genai.GenerativeModel("gemini-2.5-flash")
+            model = genai.GenerativeModel(settings.GEMINI_GENERATION_MODEL or "gemini-2.5-flash")
             prompt = (
                 "You are an industrial Optical Character Recognition (OCR) scanner for factory automation.\n"
                 "Carefully inspect this image of an industrial machine, screen, alarm indicator, or nameplate.\n"
-                "1. Extract the EXACT fault or error code (e.g. 'Alarm 102', '102', 'F01043', 'F004', 'E-01', 'F07801').\n"
-                "2. Identify the machine manufacturer/brand (e.g. 'Haas', 'Siemens SINAMICS S120', 'Allen-Bradley PowerFlex 755', 'GSK', 'Parker', 'Dorner').\n"
-                "3. Transcribe all verbatim text visible on the panel or display.\n"
-                "4. Provide a brief 1-sentence diagnostic summary.\n\n"
-                "Return ONLY a JSON object with this structure:\n"
-                "{\n"
-                '  "error_code": "exact alphanumeric fault code or null",\n'
-                '  "machine_brand": "exact brand/model name or null",\n'
-                '  "extracted_text": "all visible text transcribed verbatim",\n'
-                '  "summary": "one sentence operational description"\n'
-                "}"
+                "1. Extract the EXACT fault or error code only if clearly readable, otherwise null.\n"
+                "2. Identify the machine manufacturer/brand only if clearly visible, otherwise null.\n"
+                "3. Transcribe clearly readable text visible on the panel or display.\n"
+                "4. Provide a brief 1-sentence factual observation without guessing hidden details.\n\n"
+                "Return ONLY a JSON object:\n"
+                '{"error_code": null, "machine_brand": null, "extracted_text": "", "summary": ""}'
             )
 
             image_part = {"mime_type": mime_type, "data": raw_bytes}
@@ -96,66 +171,47 @@ async def extract_visual_fault_data(image_data: str) -> dict[str, Any]:
             match = re.search(r"\{.*\}", raw_text, re.DOTALL)
             if match:
                 parsed = json.loads(match.group(0))
-                result["error_code"] = parsed.get("error_code") or None
-                result["machine_brand"] = parsed.get("machine_brand") or None
-                result["extracted_text"] = parsed.get("extracted_text") or ""
-                result["summary"] = parsed.get("summary") or "Optical inspection complete."
+                extracted = parsed.get("extracted_text") or ""
+                summary = parsed.get("summary") or "Optical inspection complete."
+                result.update(
+                    {
+                        "available": True,
+                        "provider": "gemini_vision_fallback",
+                        "model_used": settings.GEMINI_GENERATION_MODEL or "gemini-2.5-flash",
+                        "error_code": parsed.get("error_code") or None,
+                        "machine_brand": parsed.get("machine_brand") or None,
+                        "extracted_text": extracted,
+                        "visual_observation": summary,
+                        "summary": summary,
+                        "unavailable_reason": None,
+                        "uncertainty_flags": [
+                            "Processed with cloud vision fallback because local APEX checkpoint was unavailable."
+                        ],
+                    }
+                )
                 logger.info(
-                    "ocr.gemini_vision_success",
+                    "ocr.gemini_vision_fallback_success",
                     error_code=result["error_code"],
                     brand=result["machine_brand"],
                 )
         except Exception as exc:
             logger.warning("ocr.gemini_vision_failed", error=str(exc))
 
-    # ── Strategy 2: Groq Vision Fallback ──────────────────────────────
-    if not result["extracted_text"]:
-        groq_key = (settings.GROQ_API_KEY or "").strip()
-        if groq_key and groq_key not in ("placeholder", ""):
-            try:
-                from groq import AsyncGroq
-
-                client = AsyncGroq(api_key=groq_key)
-                prompt = (
-                    "Inspect this industrial machine photo or screen. Extract exact error codes and machine names.\n"
-                    "Output JSON: {\"error_code\": null, \"machine_brand\": null, \"extracted_text\": \"\", \"summary\": \"\"}"
-                )
-                resp = await client.chat.completions.create(
-                    model="openai/gpt-oss-120b",
-                    messages=[
-                        {
-                            "role": "user",
-                            "content": prompt,
-                        }
-                    ],
-                    temperature=0.1,
-                    max_tokens=400,
-                )
-                raw_content = resp.choices[0].message.content or "{}"
-                match = re.search(r"\{.*\}", raw_content, re.DOTALL)
-                if match:
-                    parsed = json.loads(match.group(0))
-                    result["error_code"] = parsed.get("error_code") or None
-                    result["machine_brand"] = parsed.get("machine_brand") or None
-                    result["extracted_text"] = parsed.get("extracted_text") or ""
-                    result["summary"] = parsed.get("summary") or ""
-            except Exception as exc:
-                logger.debug("ocr.groq_fallback_skipped", error=str(exc))
-
-    # ── Post-processing: Regex extraction if error_code was not tagged ──
+    # Post-processing regex extraction if fallback produced text without tagged code
     text = result["extracted_text"] or ""
-    if not result["error_code"] and text:
-        # Search for common error patterns in the verbatim text
-        # e.g. "Alarm 102", "Fault F01043", "Error 204", "F004", "E101"
-        code_match = re.search(r"\b(?:ALARM|FAULT|ERR|ERROR|CODE)?\s*([A-Z]{0,2}[-_]?\d{2,6}[A-Z]?)\b", text, re.IGNORECASE)
+    if result["available"] and not result["error_code"] and text:
+        code_match = re.search(
+            r"\b(?:ALARM|FAULT|ERR|ERROR|CODE)?\s*([A-Z]{0,2}[-_]?\d{2,6}[A-Z]?)\b",
+            text,
+            re.IGNORECASE,
+        )
         if code_match:
             candidate = code_match.group(1).strip()
-            # Avoid matching standard 4-digit years like 2024, 2025, 2026
-            if candidate not in ("2023", "2024", "2025", "2026"):
+            digits_only = re.sub(r"\D", "", candidate)
+            if digits_only and set(digits_only) != {"0"} and candidate not in ("2023", "2024", "2025", "2026"):
                 result["error_code"] = candidate
 
-    # Infer machine brand from text if missing
-    if not result["machine_brand"] and text:
+    if result["available"] and not result["machine_brand"] and text:
         text_lower = text.lower()
         for kw in MACHINE_BRAND_KEYWORDS:
             if kw in text_lower:
@@ -163,4 +219,3 @@ async def extract_visual_fault_data(image_data: str) -> dict[str, Any]:
                 break
 
     return result
-

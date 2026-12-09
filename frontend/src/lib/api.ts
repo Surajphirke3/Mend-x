@@ -5,27 +5,51 @@ import type {
   User,
   AIModel,
   SystemStatusData,
+  ApexStatusData,
   ManualChunk,
   SearchResultItem,
 } from "@/lib/types";
 
 const BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+const DEFAULT_TIMEOUT_MS = 30_000;
+const INFERENCE_TIMEOUT_MS = 90_000;
 
 function resolveUrl(path: string): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   return `${BASE_URL}${cleanPath}`;
 }
 
-async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function apiFetch<T>(
+  path: string,
+  options: RequestInit & { timeoutMs?: number } = {}
+): Promise<T> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, ...fetchOptions } = options;
   const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
 
   const headers: Record<string, string> = {
-    ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+    ...(fetchOptions.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options.headers as Record<string, string> | undefined),
+    ...(fetchOptions.headers as Record<string, string> | undefined),
   };
 
-  const res = await fetch(resolveUrl(path), { ...options, headers });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let res: Response;
+  try {
+    res = await fetch(resolveUrl(path), {
+      ...fetchOptions,
+      headers,
+      signal: fetchOptions.signal ?? controller.signal,
+    });
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new Error("Request timed out. The server or AI model took too long to respond.");
+    }
+    throw new Error("Unable to reach the MEND-X backend service. Check that the server is running.");
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (res.status === 401) {
     if (typeof window !== "undefined") {
@@ -187,6 +211,21 @@ export const getActiveModel = (): Promise<{ active_model: string; provider: stri
 export const getSystemStatus = (): Promise<SystemStatusData> =>
   apiFetch<SystemStatusData>("/api/v1/system/status");
 
+// backend: {success, data: ApexStatusData}
+export const getApexStatus = (): Promise<ApexStatusData> =>
+  apiFetch<ApexStatusData>("/api/v1/apex/status", { timeoutMs: 8_000 });
+
+export const inspectWithApex = (
+  imageData: string,
+  query: string = "",
+  machineId?: string
+): Promise<Record<string, any>> =>
+  apiFetch("/api/v1/apex/inspect", {
+    method: "POST",
+    timeoutMs: INFERENCE_TIMEOUT_MS,
+    body: JSON.stringify({ image_data: imageData, query, machine_id: machineId }),
+  });
+
 // backend: {success, data: any}
 export const getSystemConfig = (): Promise<any> =>
   apiFetch("/api/v1/system/config");
@@ -213,6 +252,7 @@ export const singleQuery = (
 ): Promise<TroubleshootingResponse> =>
   apiFetch<TroubleshootingResponse>("/api/v1/query", {
     method: "POST",
+    timeoutMs: INFERENCE_TIMEOUT_MS,
     body: JSON.stringify({
       query,
       machine_id: machineId,
@@ -254,6 +294,7 @@ export const sendMessage = (
 ): Promise<TroubleshootingResponse> =>
   apiFetch<TroubleshootingResponse>(`/api/v1/conversations/${conversationId}/messages`, {
     method: "POST",
+    timeoutMs: INFERENCE_TIMEOUT_MS,
     body: JSON.stringify({
       query,
       machine_id: machineId,

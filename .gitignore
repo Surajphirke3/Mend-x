@@ -37,5 +37,20 @@ mobile/.expo/
 *.swp
 
 .claude
+.idea/
+frontend/AGENTS.md
+frontend/CLAUDE.md
 backend/chroma_db/
 backend/chroma_db/chroma.sqlite3
+
+# AI Model Weights & Checkpoints (APEX)
+MENDX_stable_finetuned/
+MENDX_stable_finetuned.zip
+models/APEX/
+*.safetensors
+*.gguf
+*.litertlm
+*.tflite
+*.task
+*.onnx
+*.onnx_data

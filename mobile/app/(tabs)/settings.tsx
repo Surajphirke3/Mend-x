@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,17 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/lib/auth-context';
 import { useLanguage } from '@/lib/language-context';
-import { API_BASE_URL } from '@/constants/config';
+import { API_BASE_URL, API_CONFIG_WARNING } from '@/constants/config';
+import {
+  detectDeviceCapabilities,
+  type DeviceCapabilityProfile,
+} from '@/lib/device-capabilities';
+import {
+  getOfflineModelState,
+  downloadOfflineModelOnce,
+  removeOfflineModel,
+  type OfflineModelState,
+} from '@/lib/apex-model-manager';
 import { colors, roleColors, borderRadius, spacing, shadows } from '@/lib/theme';
 
 function Row({
@@ -46,6 +56,34 @@ export default function SettingsScreen() {
   const { user, logout, isLoading } = useAuth();
   const { language, autoDetect, setLanguage, setAutoDetect, t, languages, activeLanguageInfo } = useLanguage();
   const [isLangModalOpen, setIsLangModalOpen] = useState(false);
+  const [deviceProfile, setDeviceProfile] = useState<DeviceCapabilityProfile | null>(null);
+  const [offlineModel, setOfflineModel] = useState<OfflineModelState | null>(null);
+  const [downloading, setDownloading] = useState(false);
+
+  useEffect(() => {
+    detectDeviceCapabilities().then(setDeviceProfile).catch(() => {});
+    getOfflineModelState().then(setOfflineModel).catch(() => {});
+  }, []);
+
+  async function handleDownloadOfflineModel() {
+    setDownloading(true);
+    const result = await downloadOfflineModelOnce((p) => {
+      setOfflineModel((prev) =>
+        prev ? { ...prev, status: 'downloading', progress: p } : prev
+      );
+    });
+    setOfflineModel(result);
+    setDownloading(false);
+    if (result.error) {
+      Alert.alert('Offline Model Status', result.error);
+    }
+  }
+
+  async function handleRemoveOfflineModel() {
+    await removeOfflineModel();
+    const fresh = await getOfflineModelState();
+    setOfflineModel(fresh);
+  }
 
   const role = user?.role ?? 'technician';
   const roleStyle = roleColors[role] ?? roleColors.technician;
@@ -150,9 +188,107 @@ export default function SettingsScreen() {
       {/* Backend Telemetry & Connectivity */}
       <Text style={styles.sectionLabel}>{t('settings_telemetry')}</Text>
       <View style={styles.section}>
-        <Row icon="server-outline" label="Active Gateway" value={API_BASE_URL} />
+        <Row icon="server-outline" label="Active Gateway" value={API_BASE_URL || 'Not configured'} danger={!API_BASE_URL} />
+        {API_CONFIG_WARNING ? (
+          <View style={{ paddingHorizontal: 14, paddingBottom: 10 }}>
+            <Text style={{ color: colors.error, fontSize: 11, lineHeight: 16 }}>
+              {API_CONFIG_WARNING}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.divider} />
         <Row icon="shield-outline" label="Authentication" value="JWT / OAuth2 Bearer" />
+      </View>
+
+      {/* APEX Vision & Lower-End Device Compatibility */}
+      <Text style={styles.sectionLabel}>APEX MODEL & DEVICE COMPATIBILITY</Text>
+      <View style={styles.section}>
+        <Row
+          icon="hardware-chip-outline"
+          label="Execution Mode"
+          value={
+            deviceProfile?.recommendedMode === 'online_backend'
+              ? 'Online APEX Backend (Safe Fallback Active)'
+              : deviceProfile?.recommendedMode ?? 'Checking hardware...'
+          }
+        />
+        <View style={styles.divider} />
+        <Row
+          icon="phone-portrait-outline"
+          label="Device Hardware Profile"
+          value={
+            deviceProfile
+              ? `${deviceProfile.platform.toUpperCase()} ${deviceProfile.osVersion} · ${deviceProfile.tier.replace('_', ' ')}${
+                  deviceProfile.freeStorageMb !== null ? ` · ${deviceProfile.freeStorageMb} MB free` : ''
+                }`
+              : 'Detecting...'
+          }
+        />
+        <View style={styles.divider} />
+        <Row
+          icon="cloud-download-outline"
+          label="Offline Model (MENDX_stable_finetuned)"
+          value={
+            downloading && offlineModel
+              ? `Downloading (${Math.round(offlineModel.progress * 100)}%)`
+              : offlineModel?.status === 'installed'
+              ? `Installed (${Math.round((offlineModel.sizeBytes ?? 0) / (1024 * 1024))} MB)`
+              : offlineModel?.status === 'corrupted'
+              ? 'Corrupted — Tap Retry below'
+              : offlineModel?.manifestConfigured
+              ? 'Not downloaded (Online APEX active)'
+              : 'Online-only in Expo Go / unconfigured bundle'
+          }
+        />
+        {deviceProfile?.fallbackReason ? (
+          <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>
+            <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 16 }}>
+              {deviceProfile.fallbackReason}
+            </Text>
+          </View>
+        ) : null}
+        {offlineModel?.manifestConfigured && (
+          <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingBottom: 12 }}>
+            {offlineModel.status !== 'installed' ? (
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: borderRadius.md,
+                  backgroundColor: colors.accent,
+                  alignItems: 'center',
+                }}
+                onPress={handleDownloadOfflineModel}
+                disabled={downloading}
+              >
+                <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>
+                  {downloading
+                    ? `Downloading ${Math.round((offlineModel.progress || 0) * 100)}%`
+                    : offlineModel.status === 'corrupted' || offlineModel.status === 'error'
+                    ? 'Retry Offline Model Download'
+                    : 'Download Offline APEX Once'}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: borderRadius.md,
+                  backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(239, 68, 68, 0.35)',
+                  alignItems: 'center',
+                }}
+                onPress={handleRemoveOfflineModel}
+              >
+                <Text style={{ color: colors.error, fontSize: 12, fontWeight: '700' }}>
+                  Remove Stored Offline Model
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
       </View>
 
       {/* System Information */}
@@ -176,7 +312,7 @@ export default function SettingsScreen() {
         <View style={styles.divider} />
         <TouchableOpacity style={styles.navRow} onPress={() => router.push('/models')} activeOpacity={0.7}>
           <Ionicons name="hardware-chip-outline" size={18} color={colors.accent} />
-          <Text style={styles.navRowText}>AI Models Matrix (Tri-Tier)</Text>
+          <Text style={styles.navRowText}>APEX AI Model Specifications</Text>
           <Ionicons name="chevron-forward" size={16} color={colors.muted} />
         </TouchableOpacity>
         <View style={styles.divider} />

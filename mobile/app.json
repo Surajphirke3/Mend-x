@@ -23,7 +23,17 @@
       },
       "package": "com.dimensitylabs.mendx"
     },
-    "plugins": ["expo-router", "expo-secure-store"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MEND-X needs access to your photos to attach equipment pictures and technical diagrams for APEX inspection.",
+          "cameraPermission": "MEND-X needs camera access to photograph machine alarm screens and industrial components for APEX inspection."
+        }
+      ]
+    ],
     "scheme": "mendx"
   }
 }

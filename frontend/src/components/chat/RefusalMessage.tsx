@@ -1,13 +1,18 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n/context";
-import { HelpCircle, AlertCircle, ArrowRight, Sparkles } from "lucide-react";
+import { HelpCircle, AlertCircle, ArrowRight, Sparkles, Camera, AlertTriangle } from "lucide-react";
+import type { VisualAnalysis, SafetyValidation, InspectionSummary } from "@/lib/types";
+import InspectionSummaryCard from "@/components/chat/InspectionSummaryCard";
 
 interface RefusalMessageProps {
   type: string;
   summary: string;
   notes?: string;
   suggestions: string[];
+  visualAnalysis?: VisualAnalysis | null;
+  safetyValidation?: SafetyValidation | null;
+  inspectionSummary?: InspectionSummary | null;
   onSuggestionClick?: (s: string) => void;
 }
 
@@ -16,6 +21,9 @@ export default function RefusalMessage({
   summary,
   notes,
   suggestions,
+  visualAnalysis,
+  safetyValidation,
+  inspectionSummary,
   onSuggestionClick,
 }: RefusalMessageProps) {
   const { t } = useLanguage();
@@ -50,6 +58,53 @@ export default function RefusalMessage({
           </p>
         </div>
       </div>
+
+      {visualAnalysis && (
+        <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-white/10 text-xs space-y-1.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+              <Camera className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+              {visualAnalysis.available ? "APEX Visual Observation (Unverified in Manuals)" : "APEX Visual Inspection Unavailable"}
+            </span>
+            {visualAnalysis.device && (
+              <span className="font-mono text-[10px] text-slate-500">
+                {visualAnalysis.device.toUpperCase()}
+                {visualAnalysis.latency_ms !== undefined && visualAnalysis.latency_ms !== null
+                  ? ` · ${visualAnalysis.latency_ms}ms`
+                  : ""}
+              </span>
+            )}
+          </div>
+          {visualAnalysis.observed_in_image && (
+            <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+              {visualAnalysis.observed_in_image}
+            </p>
+          )}
+          {visualAnalysis.inferred_or_uncertain?.length > 0 && (
+            <ul className="space-y-0.5 text-[11px] text-amber-700 dark:text-amber-300">
+              {visualAnalysis.inferred_or_uncertain.map((u, idx) => (
+                <li key={idx}>• {u}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {safetyValidation && (safetyValidation.loto_required || safetyValidation.safety_notice) && (
+        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-900 dark:text-rose-200 text-xs flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong className="font-bold uppercase tracking-wider">
+              {safetyValidation.loto_required ? "LOTO Required: " : "Safety Notice: "}
+            </strong>
+            {safetyValidation.safety_notice}
+          </p>
+        </div>
+      )}
+
+      {inspectionSummary && (
+        <InspectionSummaryCard summary={inspectionSummary} defaultOpen={Boolean(visualAnalysis?.available)} />
+      )}
 
       {notes && (
         <div className="pl-12 text-xs text-slate-600 dark:text-slate-400 leading-relaxed border-l-2 border-amber-500/30 my-1 py-0.5">

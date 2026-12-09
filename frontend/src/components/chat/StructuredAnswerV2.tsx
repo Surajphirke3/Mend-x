@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { TroubleshootingResponse } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/context";
+import InspectionSummaryCard from "@/components/chat/InspectionSummaryCard";
 
 interface Props {
   response: TroubleshootingResponse;
@@ -105,8 +106,79 @@ export default function StructuredAnswerV2({
         )}
       </div>
 
-      {/* ── Optical Scan Detection (if present) ── */}
-      {response.ocr_result && (response.ocr_result.error_code || response.ocr_result.extracted_text) && (
+      {/* ── Deterministic Safety & LOTO Validation Banner ── */}
+      {response.safety_validation && (response.safety_validation.loto_required || response.safety_validation.safety_notice) && (
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/35 text-rose-900 dark:text-rose-200 text-xs space-y-1">
+          <div className="flex items-center gap-2 font-mono font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>
+              {response.safety_validation.loto_required
+                ? "Deterministic Safety Gate · LOTO Mandatory"
+                : "Industrial Safety Verification Required"}
+            </span>
+          </div>
+          {response.safety_validation.safety_notice && (
+            <p className="leading-relaxed">{response.safety_validation.safety_notice}</p>
+          )}
+        </div>
+      )}
+
+      {/* ── Separated APEX Visual Observation vs OEM Documentation ── */}
+      {response.visual_analysis && (
+        <div className="p-3.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10 text-xs space-y-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+              <Camera className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+              <span>APEX Visual Observation</span>
+              {response.visual_analysis.image_quality && response.visual_analysis.image_quality !== "unknown" && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 uppercase">
+                  Quality: {response.visual_analysis.image_quality}
+                </span>
+              )}
+            </div>
+            <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+              {response.visual_analysis.manual_grounded
+                ? "Cross-checked with OEM Manuals"
+                : "Visual only · Not manual-grounded"}
+              {response.visual_analysis.latency_ms !== undefined && response.visual_analysis.latency_ms !== null
+                ? ` · ${response.visual_analysis.latency_ms}ms`
+                : ""}
+            </span>
+          </div>
+
+          {response.visual_analysis.observed_in_image && (
+            <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+              {response.visual_analysis.observed_in_image}
+            </p>
+          )}
+
+          {(response.visual_analysis.error_code || response.visual_analysis.machine_brand) && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {response.visual_analysis.error_code && (
+                <span className="font-mono text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">
+                  Code: {response.visual_analysis.error_code}
+                </span>
+              )}
+              {response.visual_analysis.machine_brand && (
+                <span className="font-mono text-[11px] bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded">
+                  OEM: {response.visual_analysis.machine_brand}
+                </span>
+              )}
+            </div>
+          )}
+
+          {response.visual_analysis.inferred_or_uncertain?.length > 0 && (
+            <ul className="space-y-1 text-[11px] text-amber-800 dark:text-amber-300 border-t border-slate-200/80 dark:border-white/10 pt-2">
+              {response.visual_analysis.inferred_or_uncertain.map((note, idx) => (
+                <li key={idx}>• {note}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {/* ── Optical Scan Detection (legacy fallback when visual_analysis absent) ── */}
+      {!response.visual_analysis && response.ocr_result && (response.ocr_result.error_code || response.ocr_result.extracted_text) && (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">
           <Camera className="w-3.5 h-3.5 text-sky-500" />
           <span>Extracted Alarm:</span>
@@ -275,6 +347,13 @@ export default function StructuredAnswerV2({
               </button>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* ── Collapsible Technician Inspection Summary ── */}
+      {response.inspection_summary && (
+        <div className="pt-2">
+          <InspectionSummaryCard summary={response.inspection_summary} />
         </div>
       )}
 
