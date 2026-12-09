@@ -7,6 +7,7 @@ import {
   SUPPORTED_LANGUAGES,
   TRANSLATIONS,
 } from "./translations";
+import { UI_STRINGS } from "./ui";
 
 interface LanguageContextValue {
   language: SupportedLanguage;
@@ -68,6 +69,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const t = useCallback(
     (key: string, fallback?: string): string => {
+      const ui = UI_STRINGS[key];
+      if (ui) return ui[language] || ui.en || fallback || key;
       const langDict = TRANSLATIONS[language];
       if (langDict && langDict[key]) {
         return langDict[key];

@@ -34,12 +34,12 @@ interface NavItem {
 }
 
 const PRIMARY_NAV: NavItem[] = [
-  { href: "/dashboard", key: "nav.diagnosticsChat", label: "Fix a machine", icon: Activity, tab: "Fix" },
-  { href: "/documents", key: "nav.technicalManuals", label: "Manuals", icon: FileText, tab: "Manuals" },
+  { href: "/dashboard", key: "nav.diagnosticsChat", label: "Fix a machine", icon: Activity, tab: "ui.tab.fix" },
+  { href: "/documents", key: "nav.technicalManuals", label: "Manuals", icon: FileText, tab: "ui.tab.manuals" },
   { href: "/upload", key: "nav.uploadEngine", label: "Upload manuals", icon: UploadCloud },
-  { href: "/search", key: "nav.vectorSearch", label: "Search", icon: Search, tab: "Search" },
-  { href: "/status", key: "nav.infrastructureStatus", label: "System status", icon: Layers, tab: "Status" },
-  { href: "/settings", key: "nav.systemSettings", label: "Settings", icon: Sliders, tab: "Settings" },
+  { href: "/search", key: "nav.vectorSearch", label: "Search", icon: Search, tab: "ui.tab.search" },
+  { href: "/status", key: "nav.infrastructureStatus", label: "System status", icon: Layers, tab: "ui.tab.status" },
+  { href: "/settings", key: "nav.systemSettings", label: "Settings", icon: Sliders, tab: "ui.tab.settings" },
 ];
 
 const REFERENCE_NAV: NavItem[] = [
@@ -81,7 +81,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           <Image src={logo} alt="" width={28} height={28} priority />
           <span>Mend-x</span>
           <span className="text-sm font-normal text-[var(--text-muted)]" style={{ marginLeft: "auto", fontFamily: "inherit" }}>
-            Console
+            {t("ui.con.console")}
           </span>
         </Link>
 
@@ -95,7 +95,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
         </nav>
 
         <p className="text-sm text-[var(--text-muted)]" style={{ margin: "24px 12px 8px" }}>
-          Reference
+          {t("ui.con.reference")}
         </p>
         <nav className="mx-side-nav" aria-label="Reference">
           {REFERENCE_NAV.map((n) => (
@@ -106,18 +106,20 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           ))}
           <Link href="/">
             <ExternalLink className="w-[18px] h-[18px]" />
-            Back to website
+            {t("ui.con.back")}
           </Link>
         </nav>
 
+        {app.offer && (
         <button
           type="button"
           onClick={app.show}
           className="mx-btn mx-btn-secondary"
           style={{ margin: "20px 4px 0", justifyContent: "flex-start", color: "var(--mx-brand)" }}
         >
-          <Download className="w-[18px] h-[18px]" /> Get the Android app
+          <Download className="w-[18px] h-[18px]" /> {t("ui.con.getApp")}
         </button>
+        )}
 
         <div style={{ marginTop: "auto", padding: 12, borderTop: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 12 }}>
           <span
@@ -126,10 +128,10 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
             {(user?.full_name ?? user?.email ?? "T")[0].toUpperCase()}
           </span>
           <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-            <span className="text-sm font-semibold truncate">{user?.full_name ?? "Technician"}</span>
+            <span className="text-sm font-semibold truncate">{user?.full_name ?? t("ui.con.technician")}</span>
             <span className="text-xs text-[var(--text-muted)] truncate">{user?.email ?? ""}</span>
           </span>
-          <button type="button" onClick={handleLogout} className="mx-icon-btn" style={{ marginLeft: "auto", width: 36, height: 36 }} aria-label="Sign out">
+          <button type="button" onClick={handleLogout} className="mx-icon-btn" style={{ marginLeft: "auto", width: 36, height: 36 }} aria-label={t("ui.signOut")}>
             <LogOut className="w-4 h-4" />
           </button>
         </div>
@@ -145,17 +147,19 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
             <Image src={logo} alt="" width={26} height={26} />
           </Link>
           <span className="text-sm text-[var(--text-muted)] hidden sm:inline">
-            Console / <b className="text-[var(--text-primary)]">{current ? label(current) : "Workspace"}</b>
+            {t("ui.con.console")} / <b className="text-[var(--text-primary)]">{current ? label(current) : t("ui.con.workspace")}</b>
           </span>
           <div className="flex items-center gap-2" style={{ marginLeft: "auto" }}>
             <span className="hidden sm:inline">
               <LanguageSelector variant="header-pill" />
             </span>
-            <button type="button" className="mx-icon-btn mx-brandish lg:hidden" onClick={app.show} aria-label="Get the offline app">
-              <Download className="w-[18px] h-[18px]" />
-            </button>
+            {app.offer && (
+              <button type="button" className="mx-icon-btn mx-brandish lg:hidden" onClick={app.show} aria-label={t("ui.getApp")}>
+                <Download className="w-[18px] h-[18px]" />
+              </button>
+            )}
             <ThemeToggle />
-            <button type="button" className="mx-icon-btn lg:hidden" onClick={handleLogout} aria-label="Sign out">
+            <button type="button" className="mx-icon-btn lg:hidden" onClick={handleLogout} aria-label={t("ui.signOut")}>
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -173,7 +177,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
               <i>
                 <n.icon className="w-5 h-5" />
               </i>
-              {n.tab}
+              {t(n.tab ?? "")}
             </Link>
           );
         })}

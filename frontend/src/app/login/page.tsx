@@ -8,10 +8,12 @@ import { useAuth } from "@/lib/auth-context";
 import { useTheme } from "@/lib/theme-context";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { Wrench, Shield, Briefcase, Sparkles, ArrowRight, CheckCircle2, Cpu } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/context";
 
 type LoginMode = "technician" | "admin";
 
 export default function LoginPage() {
+  const { t } = useLanguage();
   const { login } = useAuth();
   const { theme } = useTheme();
   const isLight = theme === "light";
@@ -74,7 +76,7 @@ export default function LoginPage() {
       }
     } catch (err: unknown) {
       setError(
-        err instanceof Error ? err.message : "Authentication failed. Please verify credentials."
+        err instanceof Error ? err.message : t("ui.p.login.fail")
       );
     } finally {
       setIsLoading(false);
@@ -101,13 +103,13 @@ export default function LoginPage() {
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          Back to Portal
+          {t("ui.p.login.back")}
         </Link>
 
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>ENTERPRISE GATEWAY ONLINE</span>
+            <span>{t("ui.p.login.online")}</span>
           </div>
           <ThemeToggle />
         </div>
@@ -130,31 +132,31 @@ export default function LoginPage() {
                   priority
                 />
                 <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                  MEND-X DUAL-PORTAL AUTHENTICATION
+                  {t("ui.p.login.portal")}
                 </span>
               </div>
 
               <h1 className="text-3xl xl:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
                 {loginMode === "technician" ? (
                   <>
-                    Field Operator Diagnostics &amp; <br />
+                    {t("ui.p.login.techH1")} <br />
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500">
-                      Zero-Downtime Troubleshooting.
+                      {t("ui.p.login.techH2")}
                     </span>
                   </>
                 ) : (
                   <>
-                    Administrative Operations &amp; <br />
+                    {t("ui.p.login.adminH1")} <br />
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-400 to-cyan-400">
-                      Knowledge Ingestion Control.
+                      {t("ui.p.login.adminH2")}
                     </span>
                   </>
                 )}
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-400 max-w-lg leading-relaxed">
                 {loginMode === "technician"
-                  ? "Ground line technicians and maintenance crews directly with OEM manuals, error code isolation, optical camera scanning, and step-by-step LOTO safety procedures."
-                  : "Empower knowledge engineers and system administrators to manage vector database ingestion, configure AI models, inspect fleet telemetry, and provision team access."}
+                  ? t("ui.p.login.techLead")
+                  : t("ui.p.login.adminLead")}
               </p>
             </div>
 
@@ -164,11 +166,11 @@ export default function LoginPage() {
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-200">
-                    Active Environment Capabilities
+                    {t("ui.p.login.caps")}
                   </span>
                 </div>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300">
-                  Dual Role Architecture
+                  {t("ui.p.login.dual")}
                 </span>
               </div>
 
@@ -176,20 +178,20 @@ export default function LoginPage() {
                 <div className="p-3 rounded-xl bg-black/40 border border-emerald-500/20 space-y-1">
                   <div className="flex items-center gap-1.5 text-emerald-400 font-bold">
                     <Wrench className="w-3.5 h-3.5" />
-                    <span>USER / TECHNICIAN SIDE</span>
+                    <span>{t("ui.p.login.techSide")}</span>
                   </div>
                   <p className="text-[11px] text-slate-400">
-                    Mobile OCR scanner, targeted machine grounding, live citations, step-by-step isolation.
+                    {t("ui.p.login.techSideText")}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-black/40 border border-indigo-500/20 space-y-1">
                   <div className="flex items-center gap-1.5 text-indigo-400 font-bold">
                     <Shield className="w-3.5 h-3.5" />
-                    <span>ADMINISTRATOR SIDE</span>
+                    <span>{t("ui.p.login.adminSide")}</span>
                   </div>
                   <p className="text-[11px] text-slate-400">
-                    PDF manual ingestion, machine registry, team roster &amp; role governance.
+                    {t("ui.p.login.adminSideText")}
                   </p>
                 </div>
               </div>
@@ -199,12 +201,12 @@ export default function LoginPage() {
             <div className="flex items-center gap-4 text-[11px] font-mono text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-teal-400" />
-                Air-Gap Compatible
+                {t("ui.p.login.airgap")}
               </span>
               <span>•</span>
-              <span>768-Dim Vector Store</span>
+              <span>{t("ui.p.login.vector")}</span>
               <span>•</span>
-              <span>Role-Based Access Control</span>
+              <span>{t("ui.p.login.rbac")}</span>
             </div>
           </div>
 
@@ -233,7 +235,7 @@ export default function LoginPage() {
                   }`}
                 >
                   <Wrench className="w-3.5 h-3.5" />
-                  <span>User / Tech</span>
+                  <span>{t("ui.p.login.tabTech")}</span>
                 </button>
 
                 <button
@@ -246,7 +248,7 @@ export default function LoginPage() {
                   }`}
                 >
                   <Shield className="w-3.5 h-3.5" />
-                  <span>Admin Side</span>
+                  <span>{t("ui.p.login.tabAdmin")}</span>
                 </button>
               </div>
 
@@ -257,22 +259,22 @@ export default function LoginPage() {
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                     : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
                 }">
-                  {loginMode === "technician" ? "🔧 FIELD OPERATOR PORTAL" : "🛡️ ENTERPRISE ADMIN PORTAL"}
+                  {loginMode === "technician" ? t("ui.p.login.techBadge") : t("ui.p.login.adminBadge")}
                 </div>
                 <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                  {loginMode === "technician" ? "Technician Sign In" : "Administrator Sign In"}
+                  {loginMode === "technician" ? t("ui.p.login.techSignIn") : t("ui.p.login.adminSignIn")}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {loginMode === "technician"
-                    ? "Log in to launch live equipment troubleshooting."
-                    : "Log in to manage manuals, fleet assets, and team roles."}
+                    ? t("ui.p.login.techSub")
+                    : t("ui.p.login.adminSub")}
                 </p>
               </div>
 
               {/* One-Click Quick Fill Credentials Pills */}
               <div className="mb-5 space-y-2">
                 <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                  Quick Demo Accounts:
+                  {t("ui.p.login.demo")}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -285,7 +287,7 @@ export default function LoginPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="font-mono text-[10px] font-bold uppercase">Tech User</span>
+                      <span className="font-mono text-[10px] font-bold uppercase">{t("ui.p.login.demoTech")}</span>
                       <Wrench className="w-3 h-3 text-emerald-400" />
                     </div>
                     <div className="text-[10px] font-mono truncate text-slate-300">tech@mechmind.io</div>
@@ -301,7 +303,7 @@ export default function LoginPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="font-mono text-[10px] font-bold uppercase">Admin User</span>
+                      <span className="font-mono text-[10px] font-bold uppercase">{t("ui.p.login.demoAdmin")}</span>
                       <Shield className="w-3 h-3 text-indigo-400" />
                     </div>
                     <div className="text-[10px] font-mono truncate text-slate-300">admin@mechmind.io</div>
@@ -325,7 +327,7 @@ export default function LoginPage() {
                     htmlFor="login-email"
                     className="block text-[10px] font-mono font-bold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300"
                   >
-                    {loginMode === "technician" ? "Operator Email" : "Admin Email"}
+                    {loginMode === "technician" ? t("ui.p.login.techEmail") : t("ui.p.login.adminEmail")}
                   </label>
                   <input
                     id="login-email"
@@ -344,7 +346,7 @@ export default function LoginPage() {
                     htmlFor="login-password"
                     className="block text-[10px] font-mono font-bold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300"
                   >
-                    Password
+                    {t("ui.p.login.password")}
                   </label>
                   <div className="relative">
                     <input
@@ -361,7 +363,7 @@ export default function LoginPage() {
                       onClick={() => setShowPass((v) => !v)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors p-1 cursor-pointer"
                       tabIndex={-1}
-                      aria-label={showPass ? "Hide password" : "Show password"}
+                      aria-label={showPass ? t("ui.p.login.hidePass") : t("ui.p.login.showPass")}
                     >
                       {showPass ? "✕" : "👁"}
                     </button>
@@ -380,10 +382,10 @@ export default function LoginPage() {
                   }`}
                 >
                   {isLoading ? (
-                    <span>Authenticating Credentials...</span>
+                    <span>{t("ui.p.login.signingIn")}</span>
                   ) : (
                     <span className="flex items-center gap-2">
-                      {loginMode === "technician" ? "Launch Technician Workspace" : "Access Administrative Console"}
+                      {loginMode === "technician" ? t("ui.p.login.techGo") : t("ui.p.login.adminGo")}
                       <ArrowRight className="w-4 h-4" />
                     </span>
                   )}
@@ -394,7 +396,7 @@ export default function LoginPage() {
               <div className="mt-6 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
                 <span className="flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  TLS 1.3 Air-Gapped Authentication
+                  {t("ui.p.login.tls")}
                 </span>
                 <span>MEND-X v3.0.0</span>
               </div>
@@ -406,7 +408,7 @@ export default function LoginPage() {
 
       {/* ── Footer ── */}
       <footer className="relative z-20 py-4 text-center text-xs font-mono text-slate-500 dark:text-slate-500">
-        &copy; 2026 MEND-X Industrial Systems · All Rights Reserved
+        {t("ui.p.login.copy")}
       </footer>
     </div>
   );

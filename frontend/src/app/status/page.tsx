@@ -19,8 +19,10 @@ import {
 import ConsoleLayout from "@/components/console/ConsoleLayout";
 import { getSystemStatus } from "@/lib/api";
 import { SystemStatusData } from "@/lib/types";
+import { useLanguage } from "@/lib/i18n/context";
 
 export default function SystemStatusPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<SystemStatusData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export default function SystemStatusPage() {
       setData(res);
       setLastRefreshed(new Date());
     } catch (err: any) {
-      setError(err?.message || "Failed to reach system diagnostic endpoint");
+      setError(err?.message || t("ui.p.status.fail"));
     } finally {
       setLoading(false);
     }
@@ -100,13 +102,13 @@ export default function SystemStatusPage() {
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500 mb-1">
               <Activity className="w-4 h-4" />
-              <span>Real-Time Infrastructure Telemetry</span>
+              <span>{t("ui.p.status.tag")}</span>
             </div>
             <h1 className="text-3xl font-extrabold text-foreground tracking-tight sm:text-4xl">
-              System Health & Diagnostics
+              {t("ui.p.status.title")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Live status monitor for ChromaDB vector embeddings, database connectivity, Groq LPU API, and caching subsystems.
+              {t("ui.p.status.lead")}
             </p>
           </div>
 
@@ -119,7 +121,7 @@ export default function SystemStatusPage() {
                 onChange={(e) => setAutoRefresh(e.target.checked)}
                 className="rounded accent-amber-500"
               />
-              <span>Auto-refresh (5s)</span>
+              <span>{t("ui.p.status.auto")}</span>
             </label>
 
             <button
@@ -131,7 +133,7 @@ export default function SystemStatusPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary hover:bg-secondary/80 text-foreground text-xs font-semibold rounded-lg transition-colors border border-border"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-              <span>Refresh</span>
+              <span>{t("ui.p.status.refresh")}</span>
             </button>
           </div>
         </div>
@@ -152,12 +154,12 @@ export default function SystemStatusPage() {
             )}
             <div>
               <h3 className="font-bold text-base text-foreground">
-                {isSystemHealthy ? "All Industrial Telemetry Operational" : "Degraded or Initializing Subsystems"}
+                {isSystemHealthy ? t("ui.p.status.okH") : t("ui.p.status.warnH")}
               </h3>
               <p className="text-xs text-muted-foreground">
                 {isSystemHealthy
-                  ? "Vector search engine, database persistence, and Groq inference pipelines responding within target thresholds."
-                  : "One or more subsystems are operating under fallback or disconnected mode."}
+                  ? t("ui.p.status.okText")
+                  : t("ui.p.status.warnText")}
               </p>
             </div>
           </div>
@@ -174,19 +176,19 @@ export default function SystemStatusPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Database className="w-5 h-5 text-amber-500" />
-                <h3 className="font-bold text-foreground">ChromaDB Vector Store</h3>
+                <h3 className="font-bold text-foreground">{t("ui.p.status.chroma")}</h3>
               </div>
               {getStatusBadge(data?.chromadb?.status)}
             </div>
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Similarity Metric:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.metric")}</span>
                 <span className="font-mono font-bold text-amber-500 uppercase">
                   {data?.chromadb?.metric || "cosine"}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Indexed Vector Count:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.count")}</span>
                 <span className="font-mono font-bold text-foreground">
                   {data?.chromadb?.vector_count !== undefined
                     ? data.chromadb.vector_count.toLocaleString()
@@ -194,13 +196,13 @@ export default function SystemStatusPage() {
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Collection Name:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.collection")}</span>
                 <span className="font-mono text-foreground">
                   {data?.chromadb?.collection || "manual_chunks"}
                 </span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-muted-foreground">Query Latency:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.qLatency")}</span>
                 <span className="font-mono text-emerald-500">
                   {data?.chromadb?.latency_ms !== undefined ? `${data.chromadb.latency_ms} ms` : "—"}
                 </span>
@@ -213,28 +215,28 @@ export default function SystemStatusPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <HardDrive className="w-5 h-5 text-amber-500" />
-                <h3 className="font-bold text-foreground">SQL Database</h3>
+                <h3 className="font-bold text-foreground">{t("ui.p.status.sql")}</h3>
               </div>
               {getStatusBadge(data?.database?.status)}
             </div>
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Engine:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.engine")}</span>
                 <span className="font-mono font-bold text-foreground">SQLite / PostgreSQL</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Ping Latency:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.ping")}</span>
                 <span className="font-mono text-emerald-500">
                   {data?.database?.latency_ms !== undefined ? `${data.database.latency_ms} ms` : "—"}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">ACID Transactions:</span>
-                <span className="font-mono text-foreground">Enforced</span>
+                <span className="text-muted-foreground">{t("ui.p.status.acid")}</span>
+                <span className="font-mono text-foreground">{t("ui.p.status.enforced")}</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-muted-foreground">Connection State:</span>
-                <span className="font-mono text-emerald-500">Active Pool</span>
+                <span className="text-muted-foreground">{t("ui.p.status.conn")}</span>
+                <span className="font-mono text-emerald-500">{t("ui.p.status.pool")}</span>
               </div>
             </div>
           </div>
@@ -244,30 +246,30 @@ export default function SystemStatusPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Cpu className="w-5 h-5 text-amber-500" />
-                <h3 className="font-bold text-foreground">Groq LPU Engine</h3>
+                <h3 className="font-bold text-foreground">{t("ui.p.status.groq")}</h3>
               </div>
               {getStatusBadge(data?.groq?.status)}
             </div>
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Default Model:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.defModel")}</span>
                 <span className="font-mono font-bold text-amber-500">
                   {data?.groq?.default_model || "openai/gpt-oss-120b"}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Models Available:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.models")}</span>
                 <span className="font-mono font-bold text-foreground">
                   {data?.groq?.models_available || 4}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Inference Speed:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.speed")}</span>
                 <span className="font-mono text-emerald-500">~250-400 tok/s</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-muted-foreground">Vision Preview:</span>
-                <span className="font-mono text-foreground">Multimodal (Text-Grounded)</span>
+                <span className="text-muted-foreground">{t("ui.p.status.vision")}</span>
+                <span className="font-mono text-foreground">{t("ui.p.status.multimodal")}</span>
               </div>
             </div>
           </div>
@@ -277,31 +279,31 @@ export default function SystemStatusPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Zap className="w-5 h-5 text-amber-500" />
-                <h3 className="font-bold text-foreground">Cache Infrastructure</h3>
+                <h3 className="font-bold text-foreground">{t("ui.p.status.cache")}</h3>
               </div>
               {getStatusBadge(data?.redis?.status || data?.cache?.status)}
             </div>
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Strategy:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.strategy")}</span>
                 <span className="font-mono font-bold text-foreground">
                   {data?.cache?.strategy || "LRU Memory + Redis Adapter"}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Embedding Cache TTL:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.embTtl")}</span>
                 <span className="font-mono text-foreground">
                   {data?.cache?.embedding_cache_ttl || 86400}s (24h)
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Retrieval Cache TTL:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.retTtl")}</span>
                 <span className="font-mono text-foreground">
                   {data?.cache?.retrieval_cache_ttl || 3600}s (1h)
                 </span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-muted-foreground">Cache Ping Latency:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.cachePing")}</span>
                 <span className="font-mono text-emerald-500">
                   {data?.redis?.latency_ms !== undefined ? `${data.redis.latency_ms} ms` : "< 1 ms"}
                 </span>
@@ -314,7 +316,7 @@ export default function SystemStatusPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Server className="w-5 h-5 text-amber-500" />
-                <h3 className="font-bold text-foreground">Server Runtime</h3>
+                <h3 className="font-bold text-foreground">{t("ui.p.status.runtime")}</h3>
               </div>
               <span className="px-2 py-0.5 rounded text-xs font-semibold bg-secondary text-secondary-foreground">
                 {data?.runtime?.environment || "production"}
@@ -322,21 +324,21 @@ export default function SystemStatusPage() {
             </div>
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Application:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.app")}</span>
                 <span className="font-mono font-bold text-foreground">
                   {data?.runtime?.app_name || "MEND - X"} v{data?.runtime?.version || "1.2.1"}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Python Runtime:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.python")}</span>
                 <span className="font-mono text-foreground">{data?.runtime?.python_version || "3.12+"}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Operating System:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.os")}</span>
                 <span className="font-mono text-foreground">{data?.runtime?.os || "Windows / Linux"}</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-muted-foreground">Server Uptime:</span>
+                <span className="text-muted-foreground">{t("ui.p.status.uptime")}</span>
                 <span className="font-mono text-foreground">
                   {formatUptime(data?.runtime?.uptime_seconds)}
                 </span>
@@ -349,26 +351,26 @@ export default function SystemStatusPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-amber-500" />
-                <h3 className="font-bold text-foreground">Guardrails & Safety</h3>
+                <h3 className="font-bold text-foreground">{t("ui.p.status.safety")}</h3>
               </div>
               {getStatusBadge("operational")}
             </div>
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Prompt Injection Filter:</span>
-                <span className="font-mono text-emerald-500 font-semibold">Active (Strict)</span>
+                <span className="text-muted-foreground">{t("ui.p.status.injection")}</span>
+                <span className="font-mono text-emerald-500 font-semibold">{t("ui.p.status.strict")}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">Hallucination Guard:</span>
-                <span className="font-mono text-emerald-500 font-semibold">Cross-Encoder Grounded</span>
+                <span className="text-muted-foreground">{t("ui.p.status.halluc")}</span>
+                <span className="font-mono text-emerald-500 font-semibold">{t("ui.p.status.grounded")}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/70">
-                <span className="text-muted-foreground">PII Masking:</span>
-                <span className="font-mono text-foreground">Enabled</span>
+                <span className="text-muted-foreground">{t("ui.p.status.pii")}</span>
+                <span className="font-mono text-foreground">{t("ui.p.status.enabled")}</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-muted-foreground">Input Token Limit:</span>
-                <span className="font-mono text-foreground">4,000 tokens / request</span>
+                <span className="text-muted-foreground">{t("ui.p.status.tokens")}</span>
+                <span className="font-mono text-foreground">{t("ui.p.status.tokensVal")}</span>
               </div>
             </div>
           </div>
