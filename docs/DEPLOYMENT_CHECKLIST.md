@@ -1,4 +1,7 @@
-# MEND-X / APEX — Production Deployment & Smoke-Test Checklist
+Post job cleanup.
+(node:3115) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Error: Cache folder path is retrieved for pip but doesn't exist on disk: /home/runner/.cache/pip. This likely indicates that there are no dependencies to cache. Consider removing the cache step if it is not needed.# MEND-X / APEX — Production Deployment & Smoke-Test Checklist
 
 ## 1. Hosting & Resource Requirements
 
