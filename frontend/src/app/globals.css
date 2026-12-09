@@ -961,3 +961,17 @@ html.light .emerald-glow-text {
   .mx-uline::after, .mx-rise, .mx-steps li, .mx-roll-track, .mx-meter i, .mx-flow::before, .mx-flow .mx-ic, .mx-live::after, .mx-sheet, .mx-phoneart, .mx-veil { animation: none !important; }
   .mx-steps li, .mx-uline::after { opacity: 1; transform: none; }
 }
+
+/* One screen per home section (header and phone bar left out of the height) */
+.mx-screen { --mx-head: 64px; --mx-bar: 0px; min-height: calc(100vh - var(--mx-head) - var(--mx-bar)); min-height: calc(100svh - var(--mx-head) - var(--mx-bar)); box-sizing: border-box; }
+.mx-section.mx-screen { justify-content: center; }
+.mx-section.mx-screen-row { align-content: center; align-items: center; }
+.mx-screen-hero { display: flex; flex-direction: column; }
+.mx-screen-hero .mx-hero { flex: 1; align-content: center; }
+.mx-cta.mx-screen { --mx-gap: 48px; min-height: calc(100vh - var(--mx-head) - var(--mx-bar) - var(--mx-gap)); min-height: calc(100svh - var(--mx-head) - var(--mx-bar) - var(--mx-gap)); margin: 24px 0; flex-direction: column; justify-content: center; text-align: center; gap: 32px; }
+.mx-cta.mx-screen .mx-h2 { font-size: clamp(36px, 6vw, 64px); }
+@media (max-width: 720px) {
+  .mx-screen { --mx-head: 56px; --mx-bar: 76px; }
+  .mx-cta.mx-screen { --mx-gap: 32px; margin: 16px 0; }
+  .mx-cta.mx-screen .mx-btn { width: 100%; min-height: 52px; }
+}

@@ -13,19 +13,15 @@ import {
   type ExtractedManualMetadata,
 } from "@/lib/api";
 import type { Machine } from "@/lib/types";
+import { useLanguage } from "@/lib/i18n/context";
 
 const MANUAL_TYPES = ["service", "operator", "parts", "installation", "schematic", "troubleshooting"];
 
-const INGESTION_STAGES = [
-  { stage: 1, title: "File Validation", desc: "Magic byte check & SHA256 deduplication" },
-  { stage: 2, title: "Text & Table Extraction", desc: "PyMuPDF high-speed parsing & OCR detection" },
-  { stage: 3, title: "Contextual Chunking", desc: "Structural headings, tables & error boundaries" },
-  { stage: 4, title: "Batch Embeddings", desc: "Sentence-transformers multi-threaded encoding" },
-  { stage: 5, title: "ChromaDB Indexing", desc: "HNSW cosine similarity index construction" },
-  { stage: 6, title: "Production Ready", desc: "RAG pipeline armed for instant error retrieval" },
-];
+// Stage text lives in the translation file (ui.p.upload.s1t … s6d).
+const INGESTION_STAGES = [1, 2, 3, 4, 5, 6].map((n) => ({ stage: n, title: `ui.p.upload.s${n}t`, desc: `ui.p.upload.s${n}d` }));
 
 export default function UploadPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [machines, setMachines] = useState<Machine[]>([]);
   const [file, setFile] = useState<File | null>(null);
@@ -74,7 +70,7 @@ export default function UploadPage() {
           else if (progress < 85) setActiveStage(4);
           else setActiveStage(5);
         } else if (stat.processing_status === "failed") {
-          setErrorMsg(stat.error_message || "Ingestion failed during processing");
+          setErrorMsg(stat.error_message || t("ui.p.upload.failProc"));
           setUploading(false);
           setActiveStage(0);
           setCreatedManualId(null);
@@ -90,7 +86,7 @@ export default function UploadPage() {
 
   const handleFileProcess = async (selectedFile: File) => {
     if (!selectedFile.name.toLowerCase().endsWith(".pdf")) {
-      setErrorMsg("Only PDF manuals (.pdf) are supported.");
+      setErrorMsg(t("ui.p.upload.onlyPdf"));
       return;
     }
     setErrorMsg("");
@@ -147,7 +143,7 @@ export default function UploadPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) {
-      setErrorMsg("Please select a PDF manual first.");
+      setErrorMsg(t("ui.p.upload.pickFirst"));
       return;
     }
 
@@ -167,7 +163,7 @@ export default function UploadPage() {
       setCreatedManualId(res.manual_id);
       setActiveStage(2);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Upload failed.";
+      const msg = err instanceof Error ? err.message : t("ui.p.upload.fail");
       setErrorMsg(msg);
       setUploading(false);
       setActiveStage(0);
@@ -181,13 +177,13 @@ export default function UploadPage() {
         <div className="text-center max-w-2xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-semibold mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
-            Fast Ingestion Pipeline
+            {t("ui.p.upload.tag")}
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight">
-            Upload Technical Manual
+            {t("ui.p.upload.title")}
           </h1>
           <p className="text-sm text-[var(--text-muted)] mt-2">
-            Ingest machine schematics, maintenance procedures, and error code tables into the ChromaDB cosine vector index.
+            {t("ui.p.upload.lead")}
           </p>
         </div>
 
@@ -240,18 +236,18 @@ export default function UploadPage() {
                 </div>
 
                 <h3 className="text-base font-bold text-[var(--text-primary)]">
-                  {file ? file.name : "Drag & drop your industrial manual PDF here"}
+                  {file ? file.name : t("ui.p.upload.drop")}
                 </h3>
                 <p className="text-xs text-[var(--text-muted)] mt-1 max-w-sm">
                   {file
-                    ? `${(file.size / (1024 * 1024)).toFixed(2)} MB · Ready for processing`
-                    : "Supports standard PDF manuals up to 100 MB. Scanned OCR and table extraction handled automatically."}
+                    ? `${(file.size / (1024 * 1024)).toFixed(2)} MB · ${t("ui.p.upload.readyFile")}`
+                    : t("ui.p.upload.dropHint")}
                 </p>
 
                 {extracting && (
                   <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                     <Spinner size="sm" />
-                    Analyzing document structure & error codes…
+                    {t("ui.p.upload.analyzing")}
                   </div>
                 )}
               </div>
@@ -263,24 +259,24 @@ export default function UploadPage() {
                 <div className="flex items-center gap-2 mb-3">
                   <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
                   <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
-                    Automatic Metadata Detection
+                    {t("ui.p.upload.detected")}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div>
-                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Model</span>
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">{t("ui.p.upload.model")}</span>
                     <span className="font-bold text-slate-800 dark:text-slate-200">{autoMeta.machine_model || "Detected"}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Manufacturer</span>
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">{t("ui.p.upload.maker")}</span>
                     <span className="font-bold text-slate-800 dark:text-slate-200">{autoMeta.manufacturer || "OEM"}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Page Count</span>
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">{t("ui.p.upload.pages")}</span>
                     <span className="font-bold font-mono text-slate-800 dark:text-slate-200">{autoMeta.page_count} pages</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Error Codes Found</span>
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">{t("ui.p.upload.codes")}</span>
                     <span className="font-bold font-mono text-amber-600 dark:text-amber-400">
                       {autoMeta.detected_error_codes?.length || 0} codes
                     </span>
@@ -293,27 +289,27 @@ export default function UploadPage() {
             <div className="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border)] grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="md:col-span-2">
                 <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5 uppercase tracking-wide">
-                  Manual Title
+                  {t("ui.p.upload.manualTitle")}
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. FANUC Series 0i-MODEL D Maintenance Manual"
+                  placeholder={t("ui.p.upload.titleHint")}
                   className="w-full px-4 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5 uppercase tracking-wide">
-                  Assigned Machine
+                  {t("ui.p.upload.machine")}
                 </label>
                 <select
                   value={machineId}
                   onChange={(e) => setMachineId(e.target.value)}
                   className="w-full px-4 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-indigo-500"
                 >
-                  <option value="auto">Auto-detect / Auto-create machine</option>
+                  <option value="auto">{t("ui.p.upload.autoMachine")}</option>
                   {machines.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name} {m.model ? `(${m.model})` : ""}
@@ -324,16 +320,16 @@ export default function UploadPage() {
 
               <div>
                 <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5 uppercase tracking-wide">
-                  Manual Scope / Type
+                  {t("ui.p.upload.type")}
                 </label>
                 <select
                   value={manualType}
                   onChange={(e) => setManualType(e.target.value)}
                   className="w-full px-4 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-indigo-500 capitalize"
                 >
-                  {MANUAL_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t} Manual
+                  {MANUAL_TYPES.map((mt) => (
+                    <option key={mt} value={mt}>
+                      {t(`ui.p.upload.type.${mt}`)}
                     </option>
                   ))}
                 </select>
@@ -341,13 +337,13 @@ export default function UploadPage() {
 
               <div>
                 <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5 uppercase tracking-wide">
-                  Edition / Revision
+                  {t("ui.p.upload.edition")}
                 </label>
                 <input
                   type="text"
                   value={version}
                   onChange={(e) => setVersion(e.target.value)}
-                  placeholder="e.g. 01, Rev B, 2024"
+                  placeholder={t("ui.p.upload.editionHint")}
                   className="w-full px-4 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-indigo-500 font-mono"
                 />
               </div>
@@ -361,7 +357,7 @@ export default function UploadPage() {
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
-                  Begin Ingestion & Indexing
+                  {t("ui.p.upload.start")}
                 </button>
               </div>
             </div>
@@ -374,12 +370,12 @@ export default function UploadPage() {
                 Stage {Math.min(activeStage, 6)} of 6 · {progressPct}% Complete
               </div>
               <h2 className="text-2xl font-black text-[var(--text-primary)]">
-                {activeStage === 6 ? "Ingestion Completed Successfully!" : "Processing Industrial Manual…"}
+                {activeStage === 6 ? t("ui.p.upload.doneH") : t("ui.p.upload.workingH")}
               </h2>
               <p className="text-xs text-[var(--text-muted)] mt-1">
                 {activeStage === 6
-                  ? "Vectors are stored in ChromaDB and ready for cosine similarity retrieval."
-                  : "Please do not close this window while background indexing proceeds."}
+                  ? t("ui.p.upload.doneText")
+                  : t("ui.p.upload.workingText")}
               </p>
 
               {/* Real-time Progress Bar */}
@@ -391,7 +387,7 @@ export default function UploadPage() {
                   />
                 </div>
                 <div className="flex justify-between items-center text-[11px] text-[var(--text-muted)] mt-2 font-mono">
-                  <span>{pagesProcessed > 0 ? `Pages parsed: ${pagesProcessed}` : "Parsing text & tables…"}</span>
+                  <span>{pagesProcessed > 0 ? t("ui.p.upload.pagesParsed").replace("{n}", String(pagesProcessed)) : t("ui.p.upload.parsing")}</span>
                   <span>{chunksCreated > 0 ? `Chunks indexed: ${chunksCreated}` : ""}</span>
                   <span>{progressPct}%</span>
                 </div>
@@ -411,7 +407,7 @@ export default function UploadPage() {
                     }}
                     className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline transition-colors"
                   >
-                    Cancel or upload a different manual
+                    {t("ui.p.upload.cancel")}
                   </button>
                 </div>
               )}
@@ -456,9 +452,9 @@ export default function UploadPage() {
                             : "text-[var(--text-primary)]"
                         }`}
                       >
-                        {st.title}
+                        {t(st.title)}
                       </p>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{st.desc}</p>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{t(st.desc)}</p>
                     </div>
 
                     {isCurrent && (
@@ -479,7 +475,7 @@ export default function UploadPage() {
                     href={`/documents/${createdManualId}`}
                     className="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/[0.05] text-[var(--text-primary)] hover:bg-slate-200 dark:hover:bg-white/[0.1] transition-all"
                   >
-                    Inspect Extracted Chunks
+                    {t("ui.p.upload.inspect")}
                   </Link>
                 )}
 
@@ -487,7 +483,7 @@ export default function UploadPage() {
                   href="/dashboard"
                   className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-md shadow-indigo-600/25 transition-all"
                 >
-                  Start Troubleshooting in Console →
+                  {t("ui.p.upload.fix")}
                 </Link>
               </div>
             )}

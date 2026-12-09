@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { Check, Download, ShieldCheck, WifiOff, Zap } from "lucide-react";
 import { useTheme } from "@/lib/theme-context";
+import { useLanguage } from "@/lib/i18n/context";
 
 /**
  * Where the Android app is downloaded from. Set NEXT_PUBLIC_APK_URL when the
@@ -11,6 +12,26 @@ import { useTheme } from "@/lib/theme-context";
  */
 export const APK_URL = process.env.NEXT_PUBLIC_APK_URL || "/mend-x.apk";
 const DISMISS_KEY = "mendx_app_prompt_dismissed";
+const DOWNLOADED_KEY = "mendx_app_downloaded";
+const DOWNLOADED_EVENT = "mendx-app-downloaded";
+
+function hasDownloaded(): boolean {
+  try {
+    return localStorage.getItem(DOWNLOADED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Remember the download, so the app is not offered again on this device. */
+function markDownloaded() {
+  try {
+    localStorage.setItem(DOWNLOADED_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+  window.dispatchEvent(new Event(DOWNLOADED_EVENT));
+}
 
 type Step = "intro" | "steps";
 
@@ -24,12 +45,26 @@ function isInstalledApp(): boolean {
 /**
  * Controls the app download sheet. With autoOpen, it opens once on a phone
  * (Android or narrow screen) unless the visitor said "Not now" before.
+ * `offer` is false once the app is installed or was downloaded on this device:
+ * then no download button should be shown.
  */
 export function useAppDownload(autoOpen = false) {
   const [open, setOpen] = useState(false);
+  const [offer, setOffer] = useState(false);
 
   useEffect(() => {
-    if (!autoOpen || isInstalledApp()) return;
+    const update = () => setOffer(!isInstalledApp() && !hasDownloaded());
+    update();
+    window.addEventListener(DOWNLOADED_EVENT, update);
+    window.addEventListener("storage", update);
+    return () => {
+      window.removeEventListener(DOWNLOADED_EVENT, update);
+      window.removeEventListener("storage", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!autoOpen || isInstalledApp() || hasDownloaded()) return;
     try {
       if (localStorage.getItem(DISMISS_KEY)) return;
     } catch {
@@ -48,11 +83,12 @@ export function useAppDownload(autoOpen = false) {
     }
   }, []);
 
-  return { open, show: () => setOpen(true), close, installed: isInstalledApp() };
+  return { open, show: () => setOpen(true), close, offer };
 }
 
 export default function AppDownloadSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const [step, setStep] = useState<Step>("intro");
 
   useEffect(() => {
@@ -93,29 +129,32 @@ export default function AppDownloadSheet({ open, onClose }: { open: boolean; onC
               </span>
             </div>
             <h2 id="mx-apk-title" className="mx-display text-center text-2xl font-semibold m-0">
-              Get the Mend-x app
+              {t("ui.app.title")}
             </h2>
             <p className="text-center text-[17px] leading-7 text-[var(--text-secondary)] m-0">
-              Use it on the factory floor, even with no internet.
+              {t("ui.app.lead")}
             </p>
             <ul className="mx-feats">
-              <Feature icon={<WifiOff className="w-5 h-5" />} title="Works offline" text="Manuals are saved on your phone" />
-              <Feature icon={<Zap className="w-5 h-5" />} title="Opens in a tap" text="Right from your home screen" />
-              <Feature icon={<ShieldCheck className="w-5 h-5" />} title="Free and safe" text="Made by Dimensity Labs" />
+              <Feature icon={<WifiOff className="w-5 h-5" />} title={t("ui.app.offline")} text={t("ui.app.offlineText")} />
+              <Feature icon={<Zap className="w-5 h-5" />} title={t("ui.app.tap")} text={t("ui.app.tapText")} />
+              <Feature icon={<ShieldCheck className="w-5 h-5" />} title={t("ui.app.safe")} text={t("ui.app.safeText")} />
             </ul>
             <a
               href={APK_URL}
               download="Mend-x.apk"
               className="mx-btn mx-btn-primary mx-bigbtn"
-              onClick={() => setStep("steps")}
+              onClick={() => {
+                markDownloaded();
+                setStep("steps");
+              }}
             >
               <Download className="w-5 h-5" />
-              Download the app
+              {t("ui.app.download")}
             </a>
             <button type="button" className="mx-later" onClick={onClose}>
-              Not now, use the website
+              {t("ui.app.later")}
             </button>
-            <p className="text-center text-sm text-[var(--text-muted)] m-0">For Android 8 or newer.</p>
+            <p className="text-center text-sm text-[var(--text-muted)] m-0">{t("ui.app.android")}</p>
           </>
         ) : (
           <>
@@ -123,37 +162,31 @@ export default function AppDownloadSheet({ open, onClose }: { open: boolean; onC
               <Download className="w-8 h-8" />
             </div>
             <h2 id="mx-apk-title" className="mx-display text-center text-2xl font-semibold m-0">
-              Download started
+              {t("ui.app.started")}
             </h2>
-            <p className="text-center text-[17px] text-[var(--text-secondary)] m-0">Three taps to install:</p>
+            <p className="text-center text-[17px] text-[var(--text-secondary)] m-0">{t("ui.app.three")}</p>
             <ol className="mx-isteps">
               <li>
                 <span className="mx-inum">1</span>
-                <span>
-                  Open <b>Mend-x.apk</b> from your notifications or Downloads.
-                </span>
+                <span>{t("ui.app.step1")}</span>
               </li>
               <li>
                 <span className="mx-inum">2</span>
-                <span>
-                  If your phone asks, tap <b>Settings</b>, then <b>Allow from this source</b>.
-                </span>
+                <span>{t("ui.app.step2")}</span>
               </li>
               <li>
                 <span className="mx-inum">3</span>
-                <span>
-                  Tap <b>Install</b>, then <b>Open</b>.
-                </span>
+                <span>{t("ui.app.step3")}</span>
               </li>
             </ol>
             <p className="text-center text-sm m-0" style={{ color: "var(--mx-ok-fg)" }}>
-              After this, Mend-x works even with no internet.
+              {t("ui.app.after")}
             </p>
             <button type="button" className="mx-btn mx-btn-primary mx-bigbtn" onClick={onClose}>
-              Done
+              {t("ui.app.done")}
             </button>
             <a href={APK_URL} download="Mend-x.apk" className="mx-later text-center grid place-items-center no-underline">
-              Download did not start? Try again
+              {t("ui.app.retry")}
             </a>
           </>
         )}

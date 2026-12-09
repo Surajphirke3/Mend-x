@@ -10,13 +10,14 @@ import LanguageSelector from "@/components/common/LanguageSelector";
 import AppDownloadSheet, { useAppDownload } from "@/components/common/AppDownloadSheet";
 import { useTheme } from "@/lib/theme-context";
 import { useAuth } from "@/lib/auth-context";
+import { useLanguage } from "@/lib/i18n/context";
 
 const NAV = [
-  { href: "/problem", label: "Problem" },
-  { href: "/models/apex", label: "Apex" },
-  { href: "/workflow", label: "How it works" },
-  { href: "/architecture", label: "Architecture" },
-  { href: "/help", label: "Help" },
+  { href: "/problem", label: "ui.nav.problem" },
+  { href: "/models/apex", label: "ui.nav.apex" },
+  { href: "/workflow", label: "ui.nav.how" },
+  { href: "/architecture", label: "ui.nav.architecture" },
+  { href: "/help", label: "ui.nav.help" },
 ];
 
 /**
@@ -27,6 +28,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
   const pathname = usePathname();
   const { theme } = useTheme();
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const app = useAppDownload(pathname === "/");
   const fixHref = user ? "/dashboard" : "/login";
   const logo = theme === "light" ? "/brand-icon-light.png" : "/brand-icon-dark.png";
@@ -43,7 +45,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
           <nav className="mx-nav" aria-label="Main">
             {NAV.map((l) => (
               <Link key={l.href} href={l.href} className={pathname.startsWith(l.href) ? "on" : ""}>
-                {l.label}
+                {t(l.label)}
               </Link>
             ))}
           </nav>
@@ -54,17 +56,17 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
             </span>
             <ThemeToggle />
             {user ? (
-              <button type="button" onClick={logout} className="mx-btn mx-btn-quiet" title="Sign out">
+              <button type="button" onClick={logout} className="mx-btn mx-btn-quiet" title={t("ui.signOut")}>
                 <LogOut className="w-4 h-4" />
-                <span className="mx-hide-phone">Sign out</span>
+                <span className="mx-hide-phone">{t("ui.signOut")}</span>
               </button>
             ) : (
               <Link href="/login" className="mx-btn mx-btn-quiet">
-                Sign in
+                {t("ui.signIn")}
               </Link>
             )}
             <Link href={fixHref} className="mx-btn mx-btn-secondary mx-hide-phone">
-              Fix a machine
+              {t("ui.fix")}
             </Link>
           </div>
         </div>
@@ -81,34 +83,36 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
                 Mend-x
               </Link>
               <p className="m-0 text-[15px] leading-6 text-[var(--text-secondary)]">
-                Simple repair steps for the factory floor, straight from the manual.
+                {t("ui.foot.tagline")}
               </p>
               <span className="inline-flex items-center gap-2 text-sm text-[var(--text-secondary)]">
                 <span className="mx-live" aria-hidden="true" />
-                All systems running
+                {t("ui.foot.running")}
               </span>
             </div>
             <div style={{ flex: "2 1 420px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 32 }}>
               <nav aria-label="Product" className="flex flex-col gap-3">
-                <h3>Product</h3>
-                <Link href={fixHref}>Console</Link>
-                <Link href="/models/apex">Apex model</Link>
-                <Link href="/workflow">How it works</Link>
-                <button type="button" className="mx-flink" onClick={app.show}>
-                  Get the app
-                </button>
+                <h3>{t("ui.foot.product")}</h3>
+                <Link href={fixHref}>{t("ui.foot.console")}</Link>
+                <Link href="/models/apex">{t("ui.foot.apexModel")}</Link>
+                <Link href="/workflow">{t("ui.nav.how")}</Link>
+                {app.offer && (
+                  <button type="button" className="mx-flink" onClick={app.show}>
+                    {t("ui.getApp")}
+                  </button>
+                )}
               </nav>
               <nav aria-label="Support" className="flex flex-col gap-3">
-                <h3>Support</h3>
-                <Link href="/help">Help</Link>
-                <Link href="/upload">Upload manuals</Link>
-                <Link href="/status">System status</Link>
-                <Link href="/inspector">Inspector</Link>
+                <h3>{t("ui.foot.support")}</h3>
+                <Link href="/help">{t("ui.nav.help")}</Link>
+                <Link href="/upload">{t("ui.foot.upload")}</Link>
+                <Link href="/status">{t("ui.foot.status")}</Link>
+                <Link href="/inspector">{t("ui.foot.inspector")}</Link>
               </nav>
               <nav aria-label="Company" className="flex flex-col gap-3">
-                <h3>Company</h3>
-                <Link href="/architecture">Architecture</Link>
-                <Link href="/problem">Why Mend-x</Link>
+                <h3>{t("ui.foot.company")}</h3>
+                <Link href="/architecture">{t("ui.nav.architecture")}</Link>
+                <Link href="/problem">{t("ui.foot.why")}</Link>
               </nav>
             </div>
           </div>
@@ -131,7 +135,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
                 width={20}
                 height={20}
               />
-              Built by Dimensity Labs, Mumbai
+              {t("ui.foot.built")}
             </span>
             <button
               type="button"
@@ -139,7 +143,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
               style={{ minHeight: 40, fontSize: 14 }}
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             >
-              Back to top <ArrowUp className="w-4 h-4" />
+              {t("ui.foot.top")} <ArrowUp className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -147,12 +151,14 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
 
       {/* Phones: always-visible actions */}
       <div className="mx-mbar">
-        <button type="button" className="mx-appbtn" onClick={app.show} aria-label="Get the offline app">
-          <Download className="w-5 h-5" />
-          <span>App</span>
-        </button>
+        {app.offer && (
+          <button type="button" className="mx-appbtn" onClick={app.show} aria-label={t("ui.getApp")}>
+            <Download className="w-5 h-5" />
+            <span>{t("ui.app")}</span>
+          </button>
+        )}
         <Link href={fixHref} className="mx-btn mx-btn-primary">
-          Fix a machine <ArrowRight className="w-5 h-5 mx-arrow" />
+          {t("ui.fix")} <ArrowRight className="w-5 h-5 mx-arrow" />
         </Link>
       </div>
 

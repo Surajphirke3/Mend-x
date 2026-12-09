@@ -22,8 +22,10 @@ import {
 import ConsoleLayout from "@/components/console/ConsoleLayout";
 import { searchKnowledgeBase, getMachines } from "@/lib/api";
 import { SearchResultItem, Machine } from "@/lib/types";
+import { useLanguage } from "@/lib/i18n/context";
 
 export default function SearchPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedMachine, setSelectedMachine] = useState<string>("");
@@ -61,7 +63,7 @@ export default function SearchPage() {
       setTotalCount(res.total || 0);
       setSearched(true);
     } catch (err: any) {
-      setError(err?.message || "Failed to execute semantic search");
+      setError(err?.message || t("ui.p.search.fail"));
       setResults([]);
     } finally {
       setLoading(false);
@@ -86,13 +88,13 @@ export default function SearchPage() {
         <div className="mb-8">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500 mb-2">
             <Database className="w-4 h-4" />
-            <span>Vector Engine & Cosine Retrieval</span>
+            <span>{t("ui.p.search.tag")}</span>
           </div>
           <h1 className="text-3xl font-extrabold text-foreground tracking-tight sm:text-4xl">
-            Semantic Knowledge Search
+            {t("ui.p.search.title")}
           </h1>
           <p className="mt-2 text-base text-muted-foreground max-w-2xl">
-            Execute direct vector similarity searches across all indexed equipment manuals, chunk embeddings, and fault documentation.
+            {t("ui.p.search.lead")}
           </p>
         </div>
 
@@ -106,7 +108,7 @@ export default function SearchPage() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Enter symptom, alarm code (e.g. E-04), hydraulic pressure anomaly, or maintenance procedure..."
+                  placeholder={t("ui.p.search.placeholder")}
                   className="w-full pl-11 pr-4 py-3 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-foreground transition-all"
                 />
               </div>
@@ -116,7 +118,7 @@ export default function SearchPage() {
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-bold rounded-lg text-sm shadow transition-colors"
               >
                 {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                <span>Vector Search</span>
+                <span>{t("ui.p.search.button")}</span>
               </button>
             </div>
 
@@ -126,13 +128,13 @@ export default function SearchPage() {
                 {/* Machine filter */}
                 <div className="flex items-center gap-2">
                   <Filter className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="font-medium text-muted-foreground">Target Machine:</span>
+                  <span className="font-medium text-muted-foreground">{t("ui.p.search.machine")}</span>
                   <select
                     value={selectedMachine}
                     onChange={(e) => setSelectedMachine(e.target.value)}
                     className="bg-background border border-border rounded-md px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500"
                   >
-                    <option value="">All Machines (Cross-fleet)</option>
+                    <option value="">{t("ui.p.search.allMachines")}</option>
                     {machines.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name} {m.model ? `(${m.model})` : ""}
@@ -144,23 +146,23 @@ export default function SearchPage() {
                 {/* Top-K filter */}
                 <div className="flex items-center gap-2">
                   <Layers className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="font-medium text-muted-foreground">Top Results:</span>
+                  <span className="font-medium text-muted-foreground">{t("ui.p.search.top")}</span>
                   <select
                     value={topK}
                     onChange={(e) => setTopK(Number(e.target.value))}
                     className="bg-background border border-border rounded-md px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500"
                   >
-                    <option value={5}>Top 5 chunks</option>
-                    <option value={10}>Top 10 chunks</option>
-                    <option value={20}>Top 20 chunks</option>
-                    <option value={50}>Top 50 chunks</option>
+                    <option value={5}>{t("ui.p.search.top5")}</option>
+                    <option value={10}>{t("ui.p.search.top10")}</option>
+                    <option value={20}>{t("ui.p.search.top20")}</option>
+                    <option value={50}>{t("ui.p.search.top50")}</option>
                   </select>
                 </div>
 
                 {/* Min Similarity Slider */}
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="font-medium text-muted-foreground">Min Similarity:</span>
+                  <span className="font-medium text-muted-foreground">{t("ui.p.search.minSim")}</span>
                   <input
                     type="range"
                     min="0"
@@ -178,7 +180,7 @@ export default function SearchPage() {
 
               {searched && (
                 <span className="text-muted-foreground font-mono">
-                  Found <strong className="text-foreground">{totalCount}</strong> chunks
+                  {t("ui.p.search.found")} <strong className="text-foreground">{totalCount}</strong> {t("ui.p.search.chunks")}
                 </span>
               )}
             </div>
@@ -207,7 +209,7 @@ export default function SearchPage() {
         ) : searched && results.length === 0 ? (
           <div className="bg-card border border-border rounded-xl p-12 text-center">
             <Search className="w-12 h-12 text-muted-foreground/40 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-foreground mb-1">No Matching Vectors Found</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-1">{t("ui.p.search.none")}</h3>
             <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
               No manual excerpts exceeded the {(minSimilarity * 100).toFixed(0)}% similarity threshold for &quot;{query}&quot;. Try adjusting your keywords or lowering the minimum similarity threshold.
             </p>
@@ -218,7 +220,7 @@ export default function SearchPage() {
               }}
               className="inline-flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/80 text-foreground text-xs font-semibold rounded-lg transition-colors"
             >
-              Reset Min Similarity to 0%
+              {t("ui.p.search.reset")}
             </button>
           </div>
         ) : (
@@ -294,12 +296,12 @@ export default function SearchPage() {
                         {copiedId === item.chunk_id ? (
                           <>
                             <Check className="w-3.5 h-3.5 text-emerald-500" />
-                            <span className="text-emerald-500">Copied</span>
+                            <span className="text-emerald-500">{t("ui.p.search.copied")}</span>
                           </>
                         ) : (
                           <>
                             <Copy className="w-3.5 h-3.5 text-muted-foreground" />
-                            <span>Copy Excerpt</span>
+                            <span>{t("ui.p.search.copy")}</span>
                           </>
                         )}
                       </button>
@@ -309,7 +311,7 @@ export default function SearchPage() {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded-md shadow-sm transition-colors"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
-                        <span>Query Assistant</span>
+                        <span>{t("ui.p.search.ask")}</span>
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>
