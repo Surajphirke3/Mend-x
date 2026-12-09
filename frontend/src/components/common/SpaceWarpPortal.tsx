@@ -34,13 +34,13 @@ export function SpaceWarpProvider({ children }: { children: React.ReactNode }) {
       setWarpTitle(
         title ||
           (isEnteringSpace
-            ? "Entering Tri-Model Neural Space"
+            ? "Opening Apex"
             : "Docking to Industrial SCADA Terminal")
       );
       setWarpSubtitle(
         subtitle ||
           (isEnteringSpace
-            ? "Activating Nord, Forge & Apex high-dimensional reasoning domain…"
+            ? "Opening Apex…"
             : "Calibrating shopfloor sensor telemetry and physical equipment context…")
       );
 

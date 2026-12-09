@@ -13,12 +13,12 @@ const DISPATCHES = [
     desc: "A deep dive into our deterministic chunking algorithms tailored for unstructured PDF documents, cutting down false positives by 94% on legacy maintenance records."
   },
   {
-    title: "Tri-Tier LLM Architecture: Why we deployed dynamic Groq LPU routing for Nord, Forge, and Apex.",
+    title: "Apex: why one domain-trained model on Groq LPU is enough for the factory floor.",
     date: "Aug 02, 2026",
     tag: "ENGINEERING",
     readTime: "12 min read",
     img: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
-    desc: "Latency kills flow. Why querying heavy reasoning models for simple error codes wastes capital, and how our Groq LPU router achieved 45ms median response times."
+    desc: "Latency kills flow. How Apex answers simple error codes and deep root-cause questions alike, fast, on Groq LPU."
   },
   {
     title: "Case Study: Recovering a KUKA KR-210 Cell 4 Hours Faster.",

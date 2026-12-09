@@ -10,7 +10,6 @@ interface MessageInputProps {
   activeModel?: string;
 }
 
-import { getModels } from "@/lib/api";
 import { useLanguage } from "@/lib/i18n/context";
 import LanguageSelector from "@/components/common/LanguageSelector";
 
@@ -22,49 +21,17 @@ export interface ModelOption {
   provider?: string;
 }
 
-const DEFAULT_MODELS: ModelOption[] = [
-  { id: "auto", name: "⚡ Auto Router (Nord 1B ⚡ → Forge 2B ⚙️ → Apex 4B 🛡️)", provider: "router" },
-  { id: "nord", name: "🔵 Nord (Edge · 1B Sub-100ms)", provider: "nord" },
-  { id: "forge", name: "🟠 Forge (Workshop · 2B Diagnostic)", provider: "forge" },
-  { id: "apex", name: "🔴 Apex (Trained · 4B Domain-Trained)", provider: "apex" },
-  { id: "openai/gpt-oss-120b", name: "Apex (4B Domain-Trained Groq)", provider: "groq" },
-  { id: "qwen3.5:9b", name: "Qwen 3.5 9B (Ollama Cloud & Local)", provider: "ollama" },
-  { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash", provider: "gemini" },
-];
 
 export default function MessageInput({ onSend, isLoading, variant = "v2", activeModel }: MessageInputProps) {
   const { t } = useLanguage();
   const [value, setValue] = useState("");
-  const [selectedModel, setSelectedModel] = useState(activeModel || "auto");
-  const [availableModels, setAvailableModels] = useState<ModelOption[]>(DEFAULT_MODELS);
+  // Apex is the only model (photos use its Groq id).
+  const [selectedModel, setSelectedModel] = useState(activeModel || "apex");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const hasErrorCode = ERROR_CODE_RE.test(value);
-
-  // Sync with activeModel prop if parent sets it
-  useEffect(() => {
-    if (activeModel) {
-      setSelectedModel(activeModel);
-    }
-  }, [activeModel]);
-
-  // Fetch configured models from backend on mount
-  useEffect(() => {
-    getModels()
-      .then((res: any) => {
-        const list = res?.data?.models || res?.models;
-        if (Array.isArray(list) && list.length > 0) {
-          setAvailableModels(list);
-          const def = res?.data?.default_model || res?.default_model;
-          if (def) setSelectedModel(def);
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not fetch models, using defaults:", err);
-      });
-  }, []);
 
   // Camera & Permission State
   const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
@@ -260,89 +227,15 @@ export default function MessageInput({ onSend, isLoading, variant = "v2", active
               <span className="truncate">Fault Code Pattern Recognized → OEM Manual Search</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] text-[10px] font-mono">
-              <button
-                type="button"
-                onClick={() => setSelectedModel("auto")}
-                className={`px-2 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
-                  selectedModel === "auto"
-                    ? "bg-white dark:bg-white/20 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-                title="Automatically route queries based on error complexity"
-              >
-                ⚡ Auto
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedModel("nord")}
-                className={`px-2 py-0.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                  selectedModel === "nord"
-                    ? "bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30 shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-sky-400"
-                }`}
-                title="Nord: Fast sub-350ms lookup"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
-                <span>Nord</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedModel("forge")}
-                className={`px-2 py-0.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                  selectedModel === "forge"
-                    ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-amber-400"
-                }`}
-                title="Forge: Multi-step reasoning"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-                <span>Forge</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedModel("apex")}
-                className={`px-2 py-0.5 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                  selectedModel === "apex" || selectedModel.includes("120b")
-                    ? "bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-rose-400"
-                }`}
-                title="Apex: Safety-critical disambiguation"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
-                <span>Apex</span>
-              </button>
-            </div>
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--mx-ok-bg)] text-[var(--mx-ok-fg)]"
+              title="Apex: the Mend-x repair model"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+              Apex
+            </span>
           )}
 
-          {/* Model selector dropdown (expanded for advanced models) */}
-          <div className="flex items-center gap-1.5 text-xs shrink-0">
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  selectedModel.includes("apex") || selectedModel.includes("120b")
-                    ? "bg-rose-500"
-                    : selectedModel.includes("forge")
-                    ? "bg-amber-500"
-                    : selectedModel.includes("nord")
-                    ? "bg-sky-500"
-                    : "bg-emerald-500"
-                }`}
-              />
-              <select
-                value={selectedModel}
-                onChange={(e) => setSelectedModel(e.target.value)}
-                className="bg-transparent border-0 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer max-w-[140px] sm:max-w-[190px] truncate"
-                title="Select AI Engine Tier"
-              >
-                {availableModels.map((m) => (
-                  <option key={m.id} value={m.id} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
         </div>
 
         {/* Attached Image Preview */}

@@ -38,8 +38,8 @@ const PIPELINE_STAGES = [
   },
   {
     stage: "LLM Response",
-    desc: "Adaptive Tri-Tier routing (Nord 1B <100ms / Forge 2B 1–2s / Apex 4B Trained 2–4s). Top-k retrieved chunks passed to Groq LPU models under strict zero-hallucination directive.",
-    details: ["Adaptive model selection by symptom complexity", "Context-limited prompt templates", "Strict zero-hallucination directive"]
+    desc: "Apex 4B, our domain-trained model (2–4s). Top-k retrieved chunks are passed to Apex on Groq LPU under a strict zero-hallucination directive.",
+    details: ["One trained model: Apex", "Context-limited prompt templates", "Strict zero-hallucination directive"]
   },
   {
     stage: "Cited Solution",
@@ -51,8 +51,6 @@ const PIPELINE_STAGES = [
 const LATENCY_BREAKDOWN = [
   { phase: "Query Ingestion", time: "<10ms", detail: "API gateway processing" },
   { phase: "pgvector ANN Search", time: "40–80ms", detail: "Cosine NN search (1M vectors)" },
-  { phase: "Nord Inference", time: "<100ms", detail: "Nord (Groq LPU)" },
-  { phase: "Forge Inference", time: "1–2s", detail: "Forge (Fast Diagnostics)" },
   { phase: "Apex Inference", time: "2–4s", detail: "Apex (Deep Reasoning)" },
   { phase: "Response Serialization", time: "<5ms", detail: "JSON + streaming overhead" }
 ];
@@ -104,7 +102,7 @@ const DEPLOYMENT_MODES = [
   },
   {
     name: "Air-Gapped (Offline)",
-    latency: "<100ms (Nord)",
+    latency: "2–4s (Apex)",
     dataResidency: "On-device vectors + local PG",
     compliance: "Zero external egress, no cloud calls",
     cost: "One-time license + maintenance",
@@ -113,8 +111,6 @@ const DEPLOYMENT_MODES = [
 ];
 
 const BENCHMARKS = [
-  { scenario: "Error Code Lookup (Nord)", avgTime: "67ms", p99: "142ms", throughput: "14,900 q/s", accuracy: "99.2%" },
-  { scenario: "Multi-Step Procedure (Forge)", avgTime: "1.24s", p99: "2.1s", throughput: "240 tok/s", accuracy: "98.4%" },
   { scenario: "Root Cause Analysis (Apex)", avgTime: "2.6s", p99: "4.2s", throughput: "180 tok/s", accuracy: "99.4%" },
   { scenario: "Cold Start (Cache Miss)", avgTime: "512ms + model latency", p99: "1.2s + model latency", throughput: "N/A", accuracy: "N/A" },
 ];
@@ -241,7 +237,7 @@ export default function ArchitecturePage() {
 
         <div className="mt-8 cyber-card p-6 bg-blue-950/20 border-blue-800/30">
           <p className="text-sm text-[var(--text-primary)] font-medium">
-            <span className="text-blue-400 font-bold">Target SLA:</span> <span className="text-blue-300 font-mono">Nord 1B &lt;100ms, Forge 2B 1–2s, Apex 4B 2–4s.</span> Caching and model selection ensure sub-second median for 92% of queries.
+            <span className="text-blue-400 font-bold">Target SLA:</span> <span className="text-blue-300 font-mono">Apex 4B 2–4s.</span> Caching keeps repeat questions fast.
           </p>
         </div>
       </section>

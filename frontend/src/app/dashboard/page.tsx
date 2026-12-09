@@ -506,24 +506,6 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            {/* Tri-Model Space Dimensional Portal CTA */}
-            <button
-              type="button"
-              onClick={() =>
-                triggerWarp(
-                  "/space",
-                  "Entering Tri-Model Space",
-                  "Activating Nord, Forge & Apex high-dimensional reasoning domain…"
-                )
-              }
-              className="px-3 py-1 rounded-xl text-xs font-mono font-bold text-white bg-gradient-to-r from-sky-500 via-indigo-600 to-rose-500 hover:from-sky-400 hover:to-rose-400 shadow-sm border border-sky-400/40 transition-all flex items-center gap-1.5 cursor-pointer hover:scale-[1.02] active:scale-95 shrink-0"
-              title="Traverse into dedicated Tri-Model Space (Nord · Forge · Apex)"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-sky-200 animate-pulse shrink-0" />
-              <span className="hidden sm:inline">Tri-Model Space</span>
-              <span className="sm:hidden">Space</span>
-            </button>
-
             {/* Modbus live indicator */}
             <div className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

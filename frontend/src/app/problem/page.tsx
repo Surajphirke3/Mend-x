@@ -58,9 +58,9 @@ const SOLUTION_PILLARS = [
     metrics: ["0.72 cosine similarity threshold", "Deterministic 512-token chunking", "Cross-reference auto-mapping"]
   },
   {
-    title: "Tri-Tier Adaptive Routing",
-    desc: "Simple error codes (Nord <100ms). Multi-step procedures (Forge 1–2s). Critical root cause (Apex 2–4s). Severity-matched LLM routing eliminates wasted compute and speeds diagnosis.",
-    metrics: ["Nord (Groq Edge)", "Forge (Fast Workhorse)", "Apex (Deep Reasoning)"]
+    title: "One Trained Model: Apex",
+    desc: "Apex is trained on industrial manuals. It handles simple error codes and critical root-cause questions alike, in seconds, always citing the manual.",
+    metrics: ["Apex 4B (domain-trained)", "Groq LPU", "Page-exact citations"]
   },
   {
     title: "Zero-Hallucination Defense",

@@ -24,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/models`,
+      url: `${baseUrl}/models/apex`,
       lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.8,
@@ -37,12 +37,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/workflow`,
-      lastModified,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/space`,
       lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.8,
