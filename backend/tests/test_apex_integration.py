@@ -1,12 +1,10 @@
 """Unit tests for APEX local multimodal integration, graceful degradation, and deterministic safety checks."""
 from __future__ import annotations
 
-import io
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import UUID
 
 import pytest
-from PIL import Image
 
 from app.core.config import settings
 from app.services.ai.apex_vision import (
@@ -19,11 +17,9 @@ from app.services.rag.pipeline import RAGPipeline
 from app.services.safety import audit_step_citations, validate_industrial_safety
 
 
-def _make_jpeg_bytes(size=(320, 240), color=(120, 120, 120)) -> bytes:
-    img = Image.new("RGB", size, color=color)
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG")
-    return buf.getvalue()
+def _make_jpeg_bytes() -> bytes:
+    """Minimal JPEG byte payload (works in CI without Pillow installed)."""
+    return b"\xff\xd8\xff\xe0" + b"\x00" * 128 + b"\xff\xd9"
 
 
 def test_apex_status_graceful_when_disabled(monkeypatch):
@@ -73,7 +69,19 @@ def test_extract_error_code_rejects_zeros_and_years():
 
 
 def test_image_quality_flags_tiny_blurry_image():
-    tiny = Image.new("RGB", (64, 64), color=(10, 10, 10))
+    try:
+        from PIL import Image
+
+        tiny = Image.new("RGB", (64, 64), color=(10, 10, 10))
+    except ImportError:
+        class _TinyFlatImage:
+            size = (64, 64)
+
+            def convert(self, _mode: str):
+                return [[10] * 64 for _ in range(64)]
+
+        tiny = _TinyFlatImage()
+
     quality, warnings, _metrics = _inspect_image_quality(tiny)
     assert quality == "poor"
     assert len(warnings) >= 2
