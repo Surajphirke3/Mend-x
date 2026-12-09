@@ -13,7 +13,7 @@ import { useAuth } from "@/lib/auth-context";
 
 const NAV = [
   { href: "/problem", label: "Problem" },
-  { href: "/models", label: "Models" },
+  { href: "/models/apex", label: "Apex" },
   { href: "/workflow", label: "How it works" },
   { href: "/architecture", label: "Architecture" },
   { href: "/help", label: "Help" },
@@ -92,7 +92,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
               <nav aria-label="Product" className="flex flex-col gap-3">
                 <h3>Product</h3>
                 <Link href={fixHref}>Console</Link>
-                <Link href="/models">Models</Link>
+                <Link href="/models/apex">Apex model</Link>
                 <Link href="/workflow">How it works</Link>
                 <button type="button" className="mx-flink" onClick={app.show}>
                   Get the app

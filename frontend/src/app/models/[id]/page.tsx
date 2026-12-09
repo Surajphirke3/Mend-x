@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import LandingLayout from "@/components/landing/LandingLayout";
-import { MODELS, getModel } from "@/lib/models";
+import { getModel } from "@/lib/models";
 import { useTheme } from "@/lib/theme-context";
 
 interface PageProps {
@@ -36,11 +36,6 @@ function ModelDetailClient({ modelId }: { modelId: string }) {
 
       {/* Hero */}
       <section className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <Link href="/models" className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors mb-6 sm:mb-8">
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
-          All Models
-        </Link>
-
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
             <div className="inline-flex items-center gap-3 mb-6 px-3 py-1.5 rounded-full glass border" style={{ borderColor: `${model.color}40`, backgroundColor: `${model.color}10` }}>
@@ -78,12 +73,6 @@ function ModelDetailClient({ modelId }: { modelId: string }) {
                 style={{ background: model.gradient, boxShadow: `0 0 30px ${model.glowColor}` }}
               >
                 Try {model.name} in Console
-              </Link>
-              <Link
-                href="/models"
-                className="px-6 py-3 rounded-xl font-bold text-sm border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors"
-              >
-                Compare Tiers
               </Link>
             </div>
           </div>
@@ -269,51 +258,6 @@ function ModelDetailClient({ modelId }: { modelId: string }) {
         </div>
       </section>
 
-      {/* Other models */}
-      <section className="relative z-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-16">
-        <div className="text-center mb-12">
-          <h2 className="font-black text-3xl sm:text-4xl text-[var(--text-primary)] tracking-tight">
-            Other engines in the lineup
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {MODELS.filter((m) => m.id !== model.id).map((other) => (
-            <Link
-              key={other.id}
-              href={`/models/${other.id}`}
-              className="group p-6 rounded-2xl border-2 transition-all hover:scale-[1.02]"
-              style={{
-                background: other.colorBg,
-                borderColor: `${other.color}50`,
-                boxShadow: `0 4px 20px ${other.glowColor}`,
-              }}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <Image
-                  src={theme === "light" ? `/${other.id}-light.png` : `/${other.id}-dark.png`}
-                  alt={other.name}
-                  width={120}
-                  height={48}
-                  className="object-contain"
-                />
-                <span className="font-mono text-[10px] uppercase tracking-widest font-bold" style={{ color: other.color }}>
-                  {other.tier}
-                </span>
-              </div>
-              <p className="text-sm font-semibold mb-1" style={{ color: other.color }}>{other.tagline}</p>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-4">{other.useCase}</p>
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-sm font-bold" style={{ color: other.color }}>{other.latency}</span>
-                <span className="text-xs font-bold uppercase tracking-widest flex items-center gap-1 group-hover:translate-x-1 transition-transform" style={{ color: other.color }}>
-                  Explore
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       {/* CTA */}
       <section className="relative z-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto py-16">

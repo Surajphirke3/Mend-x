@@ -140,7 +140,7 @@ const jsonLd = {
       },
       "featureList": [
         "Deterministic Zero-Hallucination Retrieval Augmented Generation",
-        "Tri-Tier Adaptive Model Routing on Groq LPU (Nord 1B, Forge 2B, Apex 4B)",
+        "Apex 4B domain-trained repair model on Groq LPU",
         "Automated Multi-Page OEM PDF Parsing and Chunking",
         "Multimodal Optical Fault Code Recognition",
         "Air-Gapped & Offline Plant Compatibility",

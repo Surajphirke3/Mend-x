@@ -43,7 +43,7 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const REFERENCE_NAV: NavItem[] = [
-  { href: "/models", key: "nav.modelSpecs", label: "Model specifications", icon: Cpu },
+  { href: "/models/apex", key: "nav.modelSpecs", label: "Apex model", icon: Cpu },
   { href: "/architecture", key: "nav.liveArchitecture", label: "Architecture", icon: Layers },
   { href: "/help", key: "nav.fieldHandbook", label: "Help", icon: HelpCircle },
   { href: "/inspector", key: "nav.judgeStudio", label: "Inspector", icon: Zap },

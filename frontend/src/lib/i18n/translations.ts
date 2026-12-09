@@ -109,7 +109,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     "nav.vectorSearch": "Search",
     "nav.infrastructureStatus": "System status",
     "nav.systemSettings": "Settings",
-    "nav.modelSpecs": "Model Specifications",
+    "nav.modelSpecs": "Apex model",
     "nav.liveArchitecture": "Architecture",
     "nav.fieldHandbook": "Help",
     "nav.judgeStudio": "Inspector",

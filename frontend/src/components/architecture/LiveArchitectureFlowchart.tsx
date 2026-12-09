@@ -138,45 +138,17 @@ const ARCHITECTURE_NODES: Record<string, ArchitectureNode> = {
   },
   model_router: {
     id: "model_router",
-    name: "Adaptive Model Cascade Router",
+    name: "Model Dispatcher",
     subsystem: "LLM Orchestration Hub",
     tech: "Complexity & Urgency Dispatcher",
     fileSource: "backend/app/services/ai/model_router.py",
-    description: "Dispatches query to optimal intelligence tier based on query complexity score, latency budget, and context window demands.",
+    description: "Sends every query to Apex with the right token budget and context window.",
     latencyBudget: "< 4ms",
     inputContract: `{\n  "query_type": "ERROR_CODE",\n  "evidence_score": 0.892,\n  "complexity_score": 0.32\n}`,
     outputContract: `{\n  "selected_tier": "Apex 4B Trained",\n  "model_id": "apex-4b-custom",\n  "max_tokens": 4096\n}`,
-    codeSnippet: `def route_model(task: str, complexity: float) -> str:\n    if task == "error_code_triage":\n        return "nord-1b"      # Fast triage (<100ms)\n    elif complexity < 0.70:\n        return "forge-2b"     # Multi-step (1-2s)\n    else:\n        return "apex-4b"      # Deep reasoning (2-3s)`,
+    codeSnippet: `def route_model(task: str, complexity: float) -> str:\n    # Apex is the only model\n    return "apex-4b"`,
     tier: "inference",
     statusColor: "#6366f1"
-  },
-  model_nord: {
-    id: "model_nord",
-    name: "Nord (Fast Edge 1B)",
-    subsystem: "Sub-100ms Edge LPU Inference",
-    tech: "Nord-1B (1B Parameters · Groq LPU)",
-    fileSource: "backend/app/services/ai/groq.py",
-    description: "Blazing fast 1B edge inference for instant fault code lookups, sensor parameter ranges, and urgent safety instructions.",
-    latencyBudget: "< 95ms",
-    inputContract: `{\n  "system": "OEM Grounded Assistant",\n  "context": "Sec 4.2 Haas VF-2 Spindle E-402...",\n  "query": "E-402"\n}`,
-    outputContract: `{\n  "error_meaning": "Spindle VFD Overcurrent",\n  "step_1": "Inspect coolant pump fuse",\n  "confidence": "HIGH"\n}`,
-    codeSnippet: `async def generate_mini(prompt: str, context: str) -> dict:\n    return await groq_client.chat.completions.create(\n        model="nord-1b",\n        messages=[{"role": "system", "content": SYS_PROMPT}, {"role": "user", "content": prompt}],\n        temperature=0.0\n    )`,
-    tier: "inference",
-    statusColor: "#3b82f6"
-  },
-  model_forge: {
-    id: "model_forge",
-    name: "Forge (Diagnostic Engine 2B)",
-    subsystem: "High-Throughput Procedural Specialist",
-    tech: "Forge-2B (2B Parameters · Structured JSON)",
-    fileSource: "backend/app/services/ai/groq.py",
-    description: "High-speed 2B reasoning model capable of generating ordered assembly steps, torque sequences, and verified tooling requirements.",
-    latencyBudget: "600ms–1.2s",
-    inputContract: `{\n  "schema": RepairProcedureSchema,\n  "context": [...],\n  "query": "E-402 corrective procedure"\n}`,
-    outputContract: `{\n  "root_cause": "VFD Overcurrent Trip",\n  "steps": ["Step 1: Lockout tagout", "Step 2: Check inverter heatsink", "Step 3: Measure 480V line"],\n  "citations": [87, 88]\n}`,
-    codeSnippet: `async def generate_forge2b(prompt: str, chunks: list[Chunk]) -> dict:\n    return await groq_client.chat.completions.create(\n        model="forge-2b",\n        messages=[{"role": "user", "content": format_rag(prompt, chunks)}],\n        response_format={"type": "json_object"}\n    )`,
-    tier: "inference",
-    statusColor: "#f59e0b"
   },
   model_apex: {
     id: "model_apex",
@@ -230,7 +202,7 @@ const SCENARIOS: Scenario[] = [
     badge: "Standard Fast Path",
     badgeColor: "bg-blue-500/10 text-blue-500 border-blue-500/20",
     query: "Spindle overload alarm E-402 on Haas VF-2 CNC",
-    description: "Direct error code lookup. High retrieval confidence (0.89), passes disambiguation, routes to FORGE for verified 3-step repair.",
+    description: "Direct error code lookup. High retrieval confidence (0.89), passes disambiguation, routes to APEX for verified 3-step repair.",
     expectedRoute: [
       "client_gateway",
       "classifier",
@@ -240,11 +212,11 @@ const SCENARIOS: Scenario[] = [
       "disambiguator",
       "evidence_validator",
       "model_router",
-      "model_forge",
+      "model_apex",
       "citation_hydrator",
       "sse_streamer"
     ],
-    expectedModel: "GPT-OSS 20B",
+    expectedModel: "Apex 4B Trained",
     expectedOutcome: "success",
     metrics: {
       totalLatency: "1,240 ms",
@@ -746,14 +718,14 @@ export default function LiveArchitectureFlowchart() {
             </div>
           </div>
 
-          {/* Tier 5: 3-Tier Model Router (NORD, FORGE, APEX) */}
+          {/* Tier 5: Model dispatcher (Apex) */}
           <div className="relative pl-6 border-l-2 border-slate-200 dark:border-white/10 space-y-3 pt-2">
             <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-indigo-500 border-4 border-[var(--bg-surface)]" />
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">
-                Tier 5 · Adaptive Model Cascade Router
+                Tier 5 · Apex Model
               </span>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">Nord 1B &lt;100ms | Forge 2B 1–2s | Apex 4B 2–4s</span>
+              <span className="text-[10px] font-mono text-[var(--text-muted)]">Apex 4B 2–4s</span>
             </div>
 
             <FlowNodeCard
@@ -763,21 +735,7 @@ export default function LiveArchitectureFlowchart() {
               onClick={() => setSelectedNodeId("model_router")}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <FlowNodeCard
-                node={ARCHITECTURE_NODES.model_nord}
-                state={getNodeState("model_nord")}
-                isSelected={selectedNodeId === "model_nord"}
-                onClick={() => setSelectedNodeId("model_nord")}
-                compact
-              />
-              <FlowNodeCard
-                node={ARCHITECTURE_NODES.model_forge}
-                state={getNodeState("model_forge")}
-                isSelected={selectedNodeId === "model_forge"}
-                onClick={() => setSelectedNodeId("model_forge")}
-                compact
-              />
+            <div className="grid grid-cols-1 gap-2.5 pt-1">
               <FlowNodeCard
                 node={ARCHITECTURE_NODES.model_apex}
                 state={getNodeState("model_apex")}

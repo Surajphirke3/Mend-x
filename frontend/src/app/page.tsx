@@ -33,16 +33,11 @@ const FACTS = [
   { icon: Zap, value: "8 s", label: "with Mend-x", brand: true },
 ];
 
-const MODELS = [
-  { name: "Nord", logo: "nord", desc: "Quick answers for simple codes.", speed: 95, detail: 25, time: "Instant" },
-  { name: "Forge", logo: "forge", desc: "Step-by-step repairs.", speed: 60, detail: 60, time: "In a second or two" },
-  { name: "Apex", logo: "apex", desc: "A careful check for big breakdowns.", speed: 30, detail: 95, time: "In a few seconds" },
-];
 
 const FLOW = [
   { icon: Camera, text: "Type the code or take a photo" },
   { icon: BookOpen, text: "Mend-x opens your machine’s manual" },
-  { icon: Route, text: "It picks the right helper" },
+  { icon: Route, text: "Apex finds the right pages" },
   { icon: ListChecks, text: "You get simple steps, with the page number" },
 ];
 
@@ -164,31 +159,38 @@ export default function HomePage() {
           <p className="m-0 text-sm text-[var(--text-muted)]">Figures from industry downtime studies and Mend-x internal tests.</p>
         </section>
 
-        {/* Models */}
+        {/* Model */}
         <section id="models" className="mx-section">
-          <span className="mx-eyebrow">Smart helpers</span>
-          <h2 className="mx-h2">The right helper for every problem.</h2>
+          <span className="mx-eyebrow">Our model</span>
+          <h2 className="mx-h2">Meet Apex.</h2>
           <p className="mx-lead" style={{ marginTop: -12 }}>
-            Easy problems get a quick answer. Hard ones get a careful check. Mend-x picks for you.
+            Trained on factory manuals. It handles quick codes and big breakdowns alike.
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
-            {MODELS.map((m) => (
-              <Link key={m.name} href={`/models/${m.logo}`} className="mx-card mx-lift no-underline text-inherit" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-                <span className="mx-display text-2xl font-semibold">{m.name}</span>
-                <Image src={`/${m.logo}-${sfx}.png`} alt={`${m.name} logo`} width={88} height={88} className="mx-model-logo" style={{ objectFit: "contain" }} />
-                <p className="m-0 text-[var(--text-secondary)]">{m.desc}</p>
-                <div className="text-sm" style={{ display: "grid", gridTemplateColumns: "56px 1fr", gap: "8px 12px", alignItems: "center" }}>
-                  <span className="text-[var(--text-muted)]">Speed</span>
-                  <span className="mx-meter"><i style={{ width: `${m.speed}%` }} /></span>
-                  <span className="text-[var(--text-muted)]">Detail</span>
-                  <span className="mx-meter"><i style={{ width: `${m.detail}%` }} /></span>
-                </div>
-                <span className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)]">
-                  <Timer className="w-4 h-4" /> {m.time}
-                </span>
-              </Link>
-            ))}
-          </div>
+          <Link
+            href="/models/apex"
+            className="mx-card mx-lift no-underline text-inherit"
+            style={{ padding: 24, display: "flex", flexWrap: "wrap", gap: 24, alignItems: "center" }}
+          >
+            <Image src={`/apex-${sfx}.png`} alt="Apex logo" width={112} height={112} className="mx-model-logo" style={{ objectFit: "contain" }} />
+            <div style={{ flex: "1 1 280px", display: "flex", flexDirection: "column", gap: 12 }}>
+              <span className="mx-display text-2xl font-semibold">Apex</span>
+              <p className="m-0 text-[var(--text-secondary)]">
+                Reads your machine&rsquo;s manual and gives simple, safe steps, with the page number.
+              </p>
+              <div className="text-sm" style={{ display: "grid", gridTemplateColumns: "56px 1fr", gap: "8px 12px", alignItems: "center", maxWidth: 360 }}>
+                <span className="text-[var(--text-muted)]">Speed</span>
+                <span className="mx-meter"><i style={{ width: "70%" }} /></span>
+                <span className="text-[var(--text-muted)]">Detail</span>
+                <span className="mx-meter"><i style={{ width: "95%" }} /></span>
+              </div>
+              <span className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)]">
+                <Timer className="w-4 h-4" /> Answers in a few seconds
+              </span>
+            </div>
+            <span className="mx-btn mx-btn-secondary">
+              Learn about Apex <ArrowRight className="w-5 h-5 mx-arrow" />
+            </span>
+          </Link>
         </section>
 
         {/* How it works */}

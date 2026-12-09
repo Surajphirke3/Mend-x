@@ -608,8 +608,6 @@ export default function TechnicalInspectorPage() {
                   >
                     <option value="auto">Auto-Router</option>
                     <option value="openai/gpt-oss-120b">Apex — 4B Trained (Groq LPU)</option>
-                    <option value="openai/gpt-oss-20b">Forge — 2B Diagnostics (Groq Fast)</option>
-                    <option value="groq/compound-mini">Nord — 1B Fast Edge (Groq)</option>
                   </select>
                 </div>
 

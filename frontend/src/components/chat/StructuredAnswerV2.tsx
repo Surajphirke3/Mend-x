@@ -74,36 +74,19 @@ export default function StructuredAnswerV2({
     ? `${Math.round(response.evidence_score * 100)}%`
     : null;
 
-  // Determine which model tier generated this response
-  const isApex = modelUsed?.toLowerCase().includes("apex") || modelUsed?.toLowerCase().includes("120b") || modelUsed?.toLowerCase().includes("70b");
-  const isForge = modelUsed?.toLowerCase().includes("forge") || modelUsed?.toLowerCase().includes("8b");
-  const isNord = !isApex && !isForge;
-
   return (
     <div
       className={`space-y-4 font-sans text-slate-800 dark:text-slate-100 ${textScale}`}
       style={fontSizePx ? { fontSize: `${fontSizePx}px` } : undefined}
     >
-      {/* ── Context Header: Nord, Forge, Apex Tier Indicator ── */}
+      {/* ── Context Header: Apex badge ── */}
       <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 pb-1 flex-wrap gap-2">
         <div className="flex items-center gap-2">
           {/* Active Model Tier Badge */}
-          {isApex ? (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-              APEX · Deep Safety Diagnostics
-            </span>
-          ) : isForge ? (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              FORGE · Workshop Reasoning
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
-              NORD · Sub-second Edge
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[var(--mx-ok-bg)] text-[var(--mx-ok-fg)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+            APEX
+          </span>
 
           <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-400 text-[11px]">
             <ShieldCheck className="w-3.5 h-3.5 text-sky-500" />
@@ -143,7 +126,7 @@ export default function StructuredAnswerV2({
         {response.summary}
       </p>
 
-      {/* ── Technical Meaning (Forge Amber Callout) ── */}
+      {/* ── Technical Meaning (amber callout) ── */}
       {response.error_meaning && (
         <div className="pl-3.5 border-l-2 border-amber-500/80 dark:border-amber-500/70 bg-amber-500/5 py-1.5 pr-2 rounded-r-lg text-xs text-slate-700 dark:text-slate-300 font-mono">
           <strong className="font-semibold text-amber-700 dark:text-amber-400 font-sans block mb-0.5">
@@ -172,7 +155,7 @@ export default function StructuredAnswerV2({
         </div>
       )}
 
-      {/* ── Recommended Remediation Steps (Forge Amber Numbering) ── */}
+      {/* ── Recommended Remediation Steps (amber numbering) ── */}
       {response.corrective_steps && response.corrective_steps.length > 0 && (
         <div className="space-y-3 pt-2">
           <h4 className={`${headingScale} text-slate-900 dark:text-slate-100 flex items-center gap-1.5`}>
@@ -210,7 +193,7 @@ export default function StructuredAnswerV2({
         </div>
       )}
 
-      {/* ── Grounded OEM Citations (Nord Ice Blue Style Pills) ── */}
+      {/* ── Grounded OEM Citations (blue pills) ── */}
       {response.citations && response.citations.length > 0 && (
         <div className="pt-2">
           <button

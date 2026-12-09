@@ -116,7 +116,6 @@ export default function ChatInterface({
   const [chatVersion, setChatVersion] = useState<"v1" | "v2">("v2");
   const [isWarping, setIsWarping] = useState(false);
   const [warpTarget, setWarpTarget] = useState<"v1" | "v2">("v2");
-  const [activeModelTier, setActiveModelTier] = useState<"auto" | "nord" | "forge" | "apex">("auto");
   const [textSize, setTextSize] = useState<"sm" | "base" | "lg">("base");
   const [fontSizePx, setFontSizePx] = useState<number>(14);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -277,7 +276,7 @@ export default function ChatInterface({
 
   const handleSend = async (query: string, model?: string, imageData?: string) => {
     if (!conversationId) return;
-    const effectiveModel = model || (chatVersion === "v2" && activeModelTier !== "auto" ? activeModelTier : undefined);
+    const effectiveModel = model || "apex";
     addUserMessage(query, effectiveModel, imageData);
     if (messages.length === 0) onFirstMessage?.(query);
     setIsLoading(true);
@@ -360,9 +359,7 @@ export default function ChatInterface({
             <div className="space-y-1">
               <div className="font-mono text-xs uppercase tracking-widest font-extrabold text-white">
                 {warpTarget === "v2" ? (
-                  <span className="bg-gradient-to-r from-sky-400 via-amber-400 to-rose-400 bg-clip-text text-transparent">
-                    Warping to Tri-Model Neural Space
-                  </span>
+                  <span className="text-teal-300">Switching view</span>
                 ) : (
                   <span className="text-cyan-400">
                     Docking to SCADA Shopfloor Terminal
@@ -371,7 +368,7 @@ export default function ChatInterface({
               </div>
               <p className="text-[11px] font-mono text-slate-400">
                 {warpTarget === "v2"
-                  ? "Initializing Nord, Forge, and Apex reasoning lattices…"
+                  ? "Loading Apex…"
                   : "Calibrating shopfloor sensor telemetry and alarms…"}
               </p>
             </div>
@@ -538,73 +535,13 @@ export default function ChatInterface({
                   {t("chat.diagnosticEngine", "MEND-X Industrial Diagnostic Engine")}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto leading-relaxed">
-                  Three-tier grounded intelligence. Every diagnosis is strictly cited against OEM manuals, schematics, and lockout procedures.
+                  Powered by Apex, our trained repair model. Every diagnosis is strictly cited against OEM manuals, schematics, and lockout procedures.
                 </p>
               </div>
             </div>
 
-            {/* Three Model Tier Cards (Nord, Forge, Apex) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-left">
-              {/* 🔵 NORD Tier Card */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#0c111c] border border-slate-200/90 dark:border-sky-500/20 hover:border-sky-500/40 transition-all shadow-sm flex flex-col justify-between space-y-3 group hover:shadow-md">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="h-6 flex items-center">
-                      <img src="/nord.png" alt="Nord Tier" className="h-5 w-auto object-contain" />
-                    </div>
-                    <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/30">
-                      &lt; 350ms
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
-                      Nord (Edge 1B)
-                    </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-                      Instant field lookup & error code matching.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleSend("What does alarm code E-101 mean on the CNC milling machine?", "nord")}
-                  className="w-full py-2 px-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-mono text-[10px] font-bold text-center border border-sky-500/20 transition-colors cursor-pointer"
-                >
-                  Test: Spindle E-101 →
-                </button>
-              </div>
-
-              {/* 🟠 FORGE Tier Card */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#0c111c] border border-slate-200/90 dark:border-amber-500/20 hover:border-amber-500/40 transition-all shadow-sm flex flex-col justify-between space-y-3 group hover:shadow-md">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="h-6 flex items-center">
-                      <img src="/forge.png" alt="Forge Tier" className="h-5 w-auto object-contain" />
-                    </div>
-                    <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                      ~ 1.0s
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                      Forge (Workshop 2B)
-                    </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-                      Multi-step diagnostic & root cause analysis.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleSend("Hydraulic oil overheating and pressure dropping after 2 hours run time", "forge")}
-                  className="w-full py-2 px-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold text-center border border-amber-500/20 transition-colors cursor-pointer"
-                >
-                  Test: Hydraulic Overheat →
-                </button>
-              </div>
-
+            {/* Apex model card */}
+            <div className="grid grid-cols-1 gap-3 text-left max-w-md w-full mx-auto">
               {/* 🔴 APEX Tier Card */}
               <div className="p-4 rounded-2xl bg-white dark:bg-[#0c111c] border border-slate-200/90 dark:border-rose-500/20 hover:border-rose-500/40 transition-all shadow-sm flex flex-col justify-between space-y-3 group hover:shadow-md">
                 <div className="space-y-2">
@@ -752,7 +689,7 @@ export default function ChatInterface({
                 )
               ) : (
                 chatVersion === "v2" ? (
-                  /* ── Assistant Card (v2 Clean Minimal - Nord/Forge/Apex) ── */
+                  /* ── Assistant Card (v2 Clean Minimal - Apex) ── */
                   <div className="max-w-[95%] sm:max-w-[85%] w-full rounded-2xl p-5 sm:p-6 bg-white dark:bg-[#0c1017] border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
                     <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
                       <div className="flex items-center gap-2.5">
@@ -764,7 +701,7 @@ export default function ChatInterface({
                             MEND-X Diagnostic Engine
                           </span>
                           <span className="ml-2 text-[10px] font-mono text-sky-600 dark:text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20">
-                            Nord · Forge · Apex
+                            Apex
                           </span>
                         </div>
                       </div>
@@ -906,7 +843,7 @@ export default function ChatInterface({
         onSend={handleSend}
         isLoading={isLoading}
         variant={chatVersion}
-        activeModel={activeModelTier !== "auto" ? activeModelTier : undefined}
+        activeModel="apex"
       />
     </div>
   );
