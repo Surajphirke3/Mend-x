@@ -58,13 +58,19 @@ _DEGENERATE_WORD_RE = re.compile(r"\b(\w+(?:\s+\w+){0,3})(?:\s+\1){3,}\b", re.IG
 def _resolve_checkpoint_dir() -> Path:
     raw = (settings.APEX_MODEL_PATH or "").strip()
     candidate = Path(raw)
+    repo_root = Path(__file__).resolve().parents[4]
     if not candidate.is_absolute():
-        repo_root = Path(__file__).resolve().parents[3]
-        candidate = (repo_root / candidate).resolve()
+        # Check relative to repo root first (e.g. ./models/APEX/MENDX_stable_finetuned), then cwd
+        repo_candidate = (repo_root / candidate).resolve()
+        if repo_candidate.exists():
+            return repo_candidate
+        cwd_candidate = candidate.resolve()
+        if cwd_candidate.exists():
+            return cwd_candidate
+        candidate = repo_candidate
     if candidate.exists():
         return candidate
     # Secondary fallback: repo_root/MENDX_stable_finetuned if user kept original folder only
-    repo_root = Path(__file__).resolve().parents[3]
     fallback = repo_root / "MENDX_stable_finetuned"
     if fallback.exists():
         return fallback
