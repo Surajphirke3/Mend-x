@@ -2,17 +2,21 @@ import axios, { AxiosRequestConfig } from "axios";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
-import { API_BASE_URL } from "@/constants/config";
+import { API_BASE_URL, API_CONFIG_WARNING } from "@/constants/config";
 import type {
   User,
   Machine,
   Manual,
   AIModel,
   SystemStatusData,
+  ApexStatusData,
   SearchResultItem,
   TroubleshootingResponse,
   ManualChunk,
 } from "@/lib/types";
+
+const DEFAULT_TIMEOUT_MS = 30_000;
+const INFERENCE_TIMEOUT_MS = 90_000;
 
 const TOKEN_KEY = "mendx_access_token";
 const REFRESH_KEY = "mendx_refresh_token";
@@ -67,6 +71,12 @@ interface ApiEnvelope<T> {
 
 function parseError(err: unknown): string {
   if (axios.isAxiosError(err)) {
+    if (err.code === "ECONNABORTED") {
+      return "Request timed out. Check network connection or retry with a smaller photo.";
+    }
+    if (!err.response) {
+      return "Cannot reach MEND-X backend server. Verify Wi-Fi/gateway connectivity.";
+    }
     const body = err.response?.data as ApiEnvelope<unknown> | undefined;
     const raw: unknown = body?.error ?? body?.detail ?? body?.message ?? err.message;
     if (typeof raw === "string") return raw;
@@ -81,6 +91,12 @@ async function apiFetch<T>(
   path: string,
   options: AxiosRequestConfig = {}
 ): Promise<T> {
+  if (!API_BASE_URL) {
+    throw new Error(
+      API_CONFIG_WARNING ||
+        "Backend API URL is not configured. Set EXPO_PUBLIC_API_URL before building."
+    );
+  }
   const token = await getAccessToken();
   const isFormData = options.data instanceof FormData;
 
@@ -93,6 +109,7 @@ async function apiFetch<T>(
   try {
     const response = await axios.request<ApiEnvelope<T>>({
       url: `${API_BASE_URL}${path}`,
+      timeout: options.timeout ?? DEFAULT_TIMEOUT_MS,
       ...options,
       headers,
     });
@@ -328,6 +345,22 @@ export async function getSystemStatus(): Promise<SystemStatusData> {
   return apiFetch<SystemStatusData>("/api/v1/system/status");
 }
 
+export async function getApexStatus(): Promise<ApexStatusData> {
+  return apiFetch<ApexStatusData>("/api/v1/apex/status", { timeout: 8_000 });
+}
+
+export async function inspectWithApex(
+  imageData: string,
+  query = "",
+  machineId?: string
+): Promise<Record<string, unknown>> {
+  return apiFetch("/api/v1/apex/inspect", {
+    method: "POST",
+    timeout: INFERENCE_TIMEOUT_MS,
+    data: { image_data: imageData, query, machine_id: machineId },
+  });
+}
+
 // ─── Search & Query ───────────────────────────────────────────────────────────
 
 export async function searchKnowledgeBase(
@@ -354,6 +387,7 @@ export async function singleQuery(
 ): Promise<TroubleshootingResponse> {
   return apiFetch<TroubleshootingResponse>("/api/v1/query", {
     method: "POST",
+    timeout: INFERENCE_TIMEOUT_MS,
     data: {
       query,
       machine_id: machineId,
@@ -418,17 +452,20 @@ export async function sendMessage(
   query: string,
   machineId?: string,
   model?: string,
-  imageData?: string
+  imageData?: string,
+  targetLanguage?: string
 ): Promise<TroubleshootingResponse> {
   return apiFetch<TroubleshootingResponse>(
     `/api/v1/conversations/${conversationId}/messages`,
     {
       method: "POST",
+      timeout: INFERENCE_TIMEOUT_MS,
       data: {
         query,
         machine_id: machineId,
         model,
         image_data: imageData,
+        target_language: targetLanguage,
       },
     }
   );

@@ -41,6 +41,7 @@ class ModelRouter:
                     "type": model.get("type"),
                     "speed": model.get("speed", "unknown"),
                     "max_tokens": model.get("max_tokens", 4096),
+                    "supports_vision": bool(model.get("supports_vision", False)),
                 })
         return models
 
@@ -69,6 +70,8 @@ class ModelRouter:
         Priority: explicit_model > task-based routing > provider default > fallback.
         """
         if explicit_model:
+            if explicit_model.lower() == "apex":
+                return self.get_default_model() or settings.GROQ_MODEL
             known_ids = {m["id"] for m in self.get_available_models()}
             if explicit_model in known_ids:
                 return explicit_model

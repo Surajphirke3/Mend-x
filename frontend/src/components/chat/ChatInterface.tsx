@@ -83,6 +83,9 @@ function renderAssistantContent(
         summary={response.summary}
         notes={response.notes}
         suggestions={response.follow_up_suggestions}
+        visualAnalysis={response.visual_analysis}
+        safetyValidation={response.safety_validation}
+        inspectionSummary={response.inspection_summary}
         onSuggestionClick={onSuggestion}
       />
     );

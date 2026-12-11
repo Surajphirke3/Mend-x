@@ -3,7 +3,7 @@ from __future__ import annotations
 from functools import cached_property
 from typing import List
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +13,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any, Dict, List
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,7 +35,8 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Database
+    # Database (supports either managed DATABASE_URL or individual POSTGRES_* vars)
+    DATABASE_URL_RAW: str = Field(default="", validation_alias="DATABASE_URL")
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = 5432
     POSTGRES_DB: str = "mechind"
@@ -79,6 +80,17 @@ class Settings(BaseSettings):
     HUGGINGFACE_FALLBACK_MODEL: str = "Qwen/Qwen2.5-Coder-32B-Instruct"
     HUGGINGFACE_ENDPOINT_URL: str = ""
 
+    # Local Fine-Tuned APEX Multimodal Model (SmolVLM2-500M · MENDX_stable_finetuned)
+    APEX_ENABLED: bool = True
+    APEX_MODEL_PATH: str = str(
+        Path(__file__).resolve().parent.parent.parent.parent / "models" / "APEX" / "MENDX_stable_finetuned"
+    )
+    APEX_DEVICE: str = "auto"            # auto | cuda | cpu
+    APEX_MAX_IMAGE_EDGE: int = 512       # max width/height px sent to vision encoder
+    APEX_MAX_NEW_TOKENS: int = 160
+    APEX_INFERENCE_TIMEOUT_S: int = 60
+    APEX_PRELOAD: bool = False           # lazy-load by default so app starts fast without APEX
+
     # JWT
     JWT_SECRET_KEY: str = "dev-secret-change-in-production-min-32-chars!"
     JWT_ALGORITHM: str = "HS256"
@@ -97,14 +109,10 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8081",
         "http://localhost:8000",
         "http://127.0.0.1:8000",
-        # Vercel deployments (all branches/previews)
         "https://vh26-37-dimensitylabs.vercel.app",
         "https://mend-x.dimensitylabs.dev",
-        # Cloudflare quick tunnels (trycloudflare.com)
-        "https://leave-ntsc-drinking-metro.trycloudflare.com",
-        "https://motel-spyware-buzz-paris.trycloudflare.com",
-        "https://bend-giving-matches-factors.trycloudflare.com",
     ]
+    CORS_ORIGIN_REGEX: str = ""
     UPLOAD_DIR: str = "./uploads"
 
     # RAG & Retrieval Tuning
@@ -129,6 +137,13 @@ class Settings(BaseSettings):
 
     @cached_property
     def DATABASE_URL(self) -> str:
+        raw = (self.DATABASE_URL_RAW or "").strip()
+        if raw:
+            if raw.startswith("postgres://"):
+                return "postgresql+asyncpg://" + raw[len("postgres://"):]
+            if raw.startswith("postgresql://"):
+                return "postgresql+asyncpg://" + raw[len("postgresql://"):]
+            return raw
         return (
             f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
             f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"

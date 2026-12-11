@@ -16,7 +16,18 @@ logger = get_logger("api.health")
 
 @router.get("/health")
 async def health_check() -> dict:
-    return {"status": "ok", "environment": settings.ENVIRONMENT, "version": "1.0.0"}
+    apex_state = "unavailable"
+    try:
+        from app.services.ai.apex_vision import get_apex_vision_service
+        apex_state = get_apex_vision_service().get_status().get("status", "unavailable")
+    except Exception:
+        apex_state = "unavailable"
+    return {
+        "status": "ok",
+        "environment": settings.ENVIRONMENT,
+        "version": settings.VERSION,
+        "apex_status": apex_state,
+    }
 
 
 @router.get("/health/ready")
@@ -46,5 +57,13 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> dict:
     except Exception as exc:
         probes["redis"] = f"degraded: {exc}"
         logger.warning("health.redis_degraded", error=str(exc))
+
+    # APEX Vision probe (non-blocking — never blocks readiness when APEX is disabled/standby)
+    try:
+        from app.services.ai.apex_vision import get_apex_vision_service
+        apex_st = get_apex_vision_service().get_status()
+        probes["apex"] = f"{apex_st.get('status', 'unavailable')} (loaded={apex_st.get('loaded', False)})"
+    except Exception as exc:
+        probes["apex"] = f"unavailable: {exc}"
 
     return {"status": "ready", "probes": probes}

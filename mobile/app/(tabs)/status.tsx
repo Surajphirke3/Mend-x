@@ -15,8 +15,9 @@ import type { SystemStatusData } from '@/lib/types';
 import { colors, borderRadius, spacing, shadows } from '@/lib/theme';
 
 function statusColor(status: string): string {
-  if (status === 'ok' || status === 'healthy' || status === 'connected' || status === 'ready') return colors.success;
-  if (status === 'degraded' || status === 'warn') return colors.warning;
+  const s = (status || '').toLowerCase();
+  if (s === 'ok' || s === 'healthy' || s === 'connected' || s === 'online' || s === 'ready' || s === 'standby') return colors.success;
+  if (s === 'degraded' || s === 'warn' || s === 'loading' || s === 'disabled') return colors.warning;
   return colors.error;
 }
 
@@ -114,10 +115,11 @@ export default function StatusScreen() {
     );
   }
 
+  const dbUp = data?.database?.status === 'online' || data?.database?.status === 'connected';
   const overallStatus =
-    data?.database?.status === 'connected' && data?.redis?.status === 'connected'
+    dbUp && data?.redis?.status === 'connected'
       ? 'ok'
-      : data?.database?.status === 'connected'
+      : dbUp
       ? 'degraded'
       : 'error';
   const overallColor = statusColor(overallStatus);
@@ -202,15 +204,30 @@ export default function StatusScreen() {
           <MetaLine label="Embeddings" value="All-MiniLM-L6-v2 (384d)" />
         </ServiceCard>
 
+        {/* Local Fine-Tuned APEX Vision Model */}
+        <ServiceCard
+          title="APEX Multimodal Vision"
+          status={data?.apex?.status ?? 'unavailable'}
+          icon="camera"
+        >
+          <MetaLine label="Checkpoint" value={data?.apex?.checkpoint_name ?? 'MENDX_stable_finetuned'} />
+          <MetaLine label="Architecture" value={`SmolVLM2-500M (${data?.apex?.parameters ?? '~507M'})`} />
+          <MetaLine label="Execution Device" value={(data?.apex?.device ?? 'auto').toUpperCase()} />
+          <MetaLine
+            label="Inference Cache"
+            value={data?.apex?.avg_latency_ms ? `${data.apex.avg_latency_ms}ms avg · ${data.apex.cache_entries ?? 0} cached` : 'Standby'}
+          />
+        </ServiceCard>
+
         {/* AI Inference Providers */}
         <ServiceCard
           title={t('status_llm_gateway')}
-          status="ready"
+          status={data?.groq?.status === 'configured' ? 'ready' : 'degraded'}
           icon="sparkles"
         >
-          <MetaLine label="Routing Mode" value="Auto (Adaptive Tri-Tier)" />
-          <MetaLine label="Active Engine" value="Groq LPU (llama-3.3-70b)" />
-          <MetaLine label="Local Fallback" value="Ollama (local qwen)" />
+          <MetaLine label="Primary Model" value="APEX (Vision + OEM RAG)" />
+          <MetaLine label="Text Synthesis" value={data?.groq?.default_model ?? 'openai/gpt-oss-120b'} />
+          <MetaLine label="Safety Layer" value="Deterministic LOTO + Human Gate" />
           <MetaLine label="RAG Disambiguation" value="Active (Threshold 0.3)" />
         </ServiceCard>
 

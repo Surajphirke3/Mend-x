@@ -102,6 +102,18 @@ async def get_system_status(
         "models_available": len(settings.MODELS_CONFIG.get("providers", {}).get("groq", {}).get("models", [])),
     }
 
+    # 5b. Local Fine-Tuned APEX Vision Model probe (fast, never blocks or loads weights)
+    try:
+        from app.services.ai.apex_vision import get_apex_vision_service
+        probes["apex"] = get_apex_vision_service().get_status()
+    except Exception as exc:
+        probes["apex"] = {
+            "status": "unavailable",
+            "available": False,
+            "loaded": False,
+            "reason": str(exc),
+        }
+
     # 6. Host & Runtime stats
     uptime_seconds = int(time.time() - _START_TIME)
     probes["runtime"] = {

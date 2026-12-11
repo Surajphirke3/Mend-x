@@ -12,8 +12,40 @@ interface MessageInputProps {
 
 import { useLanguage } from "@/lib/i18n/context";
 import LanguageSelector from "@/components/common/LanguageSelector";
+import { getApexStatus } from "@/lib/api";
+import type { ApexStatusData } from "@/lib/types";
 
 const ERROR_CODE_RE = /\b[A-Z]{1,4}[-_]?\d{2,5}\b/;
+const MAX_UPLOAD_EDGE_PX = 1024;
+
+function compressImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Failed to read image file"));
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      const img = new window.Image();
+      img.onload = () => {
+        const scale = Math.min(1, MAX_UPLOAD_EDGE_PX / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.84));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export interface ModelOption {
   id: string;
@@ -25,13 +57,29 @@ export interface ModelOption {
 export default function MessageInput({ onSend, isLoading, variant = "v2", activeModel }: MessageInputProps) {
   const { t } = useLanguage();
   const [value, setValue] = useState("");
-  // Apex is the only model (photos use its Groq id).
+  // Apex is the unified MEND-X model.
   const [selectedModel, setSelectedModel] = useState(activeModel || "apex");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string | null>(null);
+  const [apexStatus, setApexStatus] = useState<ApexStatusData | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const hasErrorCode = ERROR_CODE_RE.test(value);
+
+  // Non-blocking APEX availability check — never blocks or crashes when backend/APEX is absent
+  useEffect(() => {
+    let cancelled = false;
+    getApexStatus()
+      .then((st) => {
+        if (!cancelled) setApexStatus(st);
+      })
+      .catch(() => {
+        if (!cancelled) setApexStatus(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Camera & Permission State
   const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
@@ -44,18 +92,23 @@ export default function MessageInput({ onSend, isLoading, variant = "v2", active
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  const handleImageSelect = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleImageSelect = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setImageName(file.name);
-    setSelectedModel("openai/gpt-oss-120b");
+    setSelectedModel("apex");
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setSelectedImage(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageFile(file);
+      setSelectedImage(compressed);
+    } catch {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setSelectedImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const removeImage = () => {
@@ -149,37 +202,38 @@ export default function MessageInput({ onSend, isLoading, variant = "v2", active
     setIsCameraModalOpen(false);
   };
 
-  const handleCapturePhoto = (useSample = false) => {
+  const handleCapturePhoto = () => {
+    if (!videoRef.current || !canvasRef.current || !streamRef.current) {
+      // Camera unavailable: open standard image file picker instead of fabricating a fake sample image
+      handleCloseCamera();
+      fileInputRef.current?.click();
+      return;
+    }
+
     setShutterFlash(true);
     setTimeout(() => setShutterFlash(false), 180);
 
-    let photoData: string | null = null;
-    if (!useSample && videoRef.current && canvasRef.current && streamRef.current) {
-      try {
-        const v = videoRef.current;
-        const c = canvasRef.current;
-        const w = v.videoWidth || 640;
-        const h = v.videoHeight || 480;
-        c.width = w;
-        c.height = h;
-        const ctx = c.getContext("2d");
-        if (ctx) {
-          ctx.drawImage(v, 0, 0, w, h);
-          photoData = c.toDataURL("image/jpeg", 0.88);
-        }
-      } catch (e) {
-        console.warn("Capture fallback:", e);
+    try {
+      const v = videoRef.current;
+      const c = canvasRef.current;
+      const srcW = v.videoWidth || 640;
+      const srcH = v.videoHeight || 480;
+      const scale = Math.min(1, MAX_UPLOAD_EDGE_PX / Math.max(srcW, srcH));
+      const w = Math.max(1, Math.round(srcW * scale));
+      const h = Math.max(1, Math.round(srcH * scale));
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(v, 0, 0, w, h);
+        const photoData = c.toDataURL("image/jpeg", 0.84);
+        setSelectedImage(photoData);
+        setImageName("Camera_Inspection_Capture.jpg");
+        setSelectedModel("apex");
       }
+    } catch (e) {
+      console.warn("Camera snapshot failed:", e);
     }
-
-    if (!photoData) {
-      photoData =
-        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='440' height='260' viewBox='0 0 440 260'><rect width='440' height='260' fill='%23080b12'/><rect x='14' y='14' width='412' height='232' rx='12' fill='%23111827' stroke='%23ef4444' stroke-width='2'/><circle cx='36' cy='36' r='6' fill='%23ef4444'/><text x='52' y='41' fill='%23ef4444' font-family='monospace' font-size='13' font-weight='bold'>HAAS CNC ALARM 102 - SPINDLE MOTOR OVERHEAT</text><line x1='14' y1='56' x2='426' y2='56' stroke='%23374151' stroke-width='1'/><text x='28' y='86' fill='%23f9fafb' font-family='monospace' font-size='11'>THERMAL CUTOFF: SENSOR 02 TRIP AT 98.4°C (LIMIT: 85°C)</text><text x='28' y='108' fill='%239ca3af' font-family='monospace' font-size='10'>CABINET: HAAS VF-4 50-TAPER · SPINDLE MOTOR FAN STALL</text><rect x='28' y='126' width='384' height='72' rx='6' fill='%231f2937' stroke='%234b5563' stroke-width='1'/><text x='38' y='148' fill='%23f59e0b' font-family='monospace' font-size='10' font-weight='bold'>FAULT TELEMETRY LOG #7719-B:</text><text x='38' y='167' fill='%23e5e7eb' font-family='monospace' font-size='9'>Coolant heat-exchanger intake blocked or thermistor faulty.</text><text x='38' y='184' fill='%2310b981' font-family='monospace' font-size='9'>Grounded Manual Citation: Sec 9.4 Cooling Loop Overhaul</text><text x='28' y='224' fill='%236b7280' font-family='monospace' font-size='8'>CAMERA SNAPSHOT · MEND-X MOBILE OPTICAL HUD</text></svg>";
-    }
-
-    setSelectedImage(photoData);
-    setImageName("Camera_Inspection_Capture.jpg");
-    setSelectedModel("openai/gpt-oss-120b");
     handleCloseCamera();
   };
 
@@ -227,13 +281,29 @@ export default function MessageInput({ onSend, isLoading, variant = "v2", active
               <span className="truncate">Fault Code Pattern Recognized → OEM Manual Search</span>
             </div>
           ) : (
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--mx-ok-bg)] text-[var(--mx-ok-fg)]"
-              title="Apex: the Mend-x repair model"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
-              Apex
-            </span>
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--mx-ok-bg)] text-[var(--mx-ok-fg)]"
+                title="APEX fine-tuned multimodal inspection + OEM manual RAG"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+                Apex
+              </span>
+              {apexStatus && !apexStatus.available && (
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 truncate"
+                  title={apexStatus.reason || "APEX image model unavailable"}
+                >
+                  <ShieldAlert className="w-3 h-3 shrink-0" />
+                  <span className="truncate">AI image analysis unavailable · Manual search active</span>
+                </span>
+              )}
+              {apexStatus && apexStatus.available && (
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                  Vision {apexStatus.loaded ? `Ready (${apexStatus.device?.toUpperCase()})` : "Standby"}
+                </span>
+              )}
+            </div>
           )}
 
         </div>
@@ -252,7 +322,11 @@ export default function MessageInput({ onSend, isLoading, variant = "v2", active
               <p className="text-xs font-mono font-bold text-slate-900 dark:text-white truncate">{imageName || "Equipment Attachment"}</p>
               <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>Optical OCR Active · Extracts Error Codes & Text</span>
+                <span>
+                  {apexStatus && !apexStatus.available
+                    ? "APEX Vision unavailable — photo will not be guessed; add fault code or text"
+                    : "APEX Vision Ready · Photo resized for fast multimodal inspection"}
+                </span>
               </div>
             </div>
             <button
@@ -439,19 +513,14 @@ export default function MessageInput({ onSend, isLoading, variant = "v2", active
 
               {cameraError && (
                 <div className="absolute inset-0 bg-[#070a13] flex flex-col items-center justify-center p-6 text-center">
-                  <div className="w-full max-w-xs p-4 rounded-2xl bg-black/80 border border-emerald-500/40 space-y-2 backdrop-blur-md shadow-2xl">
-                    <div className="flex items-center justify-center gap-2 text-emerald-400 font-mono text-xs font-bold">
-                      <Crosshair className="w-4 h-4 animate-spin" style={{ animationDuration: "10s" }} />
-                      <span>OPTICAL HUD ACTIVE</span>
+                  <div className="w-full max-w-xs p-4 rounded-2xl bg-black/80 border border-amber-500/40 space-y-2 backdrop-blur-md shadow-2xl">
+                    <div className="flex items-center justify-center gap-2 text-amber-400 font-mono text-xs font-bold">
+                      <Camera className="w-4 h-4" />
+                      <span>CAMERA STREAM UNAVAILABLE</span>
                     </div>
-                    <div className="p-3 rounded-xl bg-red-950/40 border border-red-500/30 font-mono text-left text-xs space-y-1">
-                      <div className="text-red-400 font-bold flex items-center justify-between">
-                        <span>HAAS VF-4 ALARM 102</span>
-                        <span className="text-[9px] bg-red-500/20 px-1.5 py-0.5 rounded text-red-300">98.4°C</span>
-                      </div>
-                      <div className="text-slate-300 text-[10px]">SPINDLE MOTOR OVERHEAT DETECTED</div>
-                      <div className="text-emerald-400 text-[9px] font-semibold">TARGET LOCK: READY TO ATTACH</div>
-                    </div>
+                    <p className="text-slate-300 text-xs leading-relaxed">
+                      Browser camera access was blocked or no camera was detected. Use Upload Photo to select a real JPEG or PNG image for APEX inspection.
+                    </p>
                   </div>
                 </div>
               )}
@@ -474,18 +543,21 @@ export default function MessageInput({ onSend, isLoading, variant = "v2", active
             <div className="px-6 py-4 bg-gradient-to-t from-black/95 via-black/80 to-transparent flex items-center justify-between z-30 shrink-0">
               <button
                 type="button"
-                onClick={() => handleCapturePhoto(true)}
+                onClick={() => {
+                  handleCloseCamera();
+                  fileInputRef.current?.click();
+                }}
                 className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-mono text-slate-200 transition-all cursor-pointer"
-                title="Capture sample Haas 102 panel"
+                title="Upload photo from device"
               >
-                ⚡ Haas 102
+                Upload Photo
               </button>
 
               <button
                 type="button"
-                onClick={() => handleCapturePhoto(false)}
+                onClick={() => handleCapturePhoto()}
                 className="w-16 h-16 rounded-full border-4 border-white p-1 flex items-center justify-center active:scale-90 transition-transform cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.45)] group"
-                title="Capture Snapshot"
+                title={cameraError ? "Upload Photo" : "Capture Snapshot"}
               >
                 <div className="w-full h-full rounded-full bg-white group-hover:bg-slate-200 transition-colors" />
               </button>

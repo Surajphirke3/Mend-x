@@ -138,7 +138,7 @@ export default function DiagnosticSimulator() {
 
               {CODE_SCENARIOS[activeScenario].triage.map((t, i) => (
                 <div key={i} className={`mb-2 transition-opacity duration-300 ${i < step ? 'opacity-100' : 'opacity-0 hidden'}`}>
-                  <span className="text-slate-500">{new Date().toISOString().split('T')[1].slice(0,-1)}</span> <span className="text-yellow-400 font-semibold">[RAG_PIPELINE]</span> {t}
+                  <span className="text-slate-500">00:0{i}.{(i + 1) * 184}</span> <span className="text-yellow-400 font-semibold">[RAG_PIPELINE]</span> {t}
                 </div>
               ))}
 

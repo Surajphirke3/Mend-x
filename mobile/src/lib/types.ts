@@ -57,6 +57,49 @@ export interface DisambiguationOption {
   snippet: string;
 }
 
+export interface VisualAnalysis {
+  available: boolean;
+  observed_in_image: string;
+  manual_grounded: boolean;
+  inferred_or_uncertain: string[];
+  requires_human_verification: boolean;
+  image_quality?: string;
+  quality_warnings?: string[];
+  error_code?: string | null;
+  machine_brand?: string | null;
+  model_used?: string | null;
+  device?: string;
+  latency_ms?: number;
+  from_cache?: boolean;
+  unavailable_reason?: string | null;
+}
+
+export interface SafetyValidation {
+  loto_required: boolean;
+  hazards_detected: string[];
+  requires_human_verification: boolean;
+  safety_notice?: string | null;
+  warnings_applied?: string[];
+}
+
+export interface ApexStatusData {
+  status: string;
+  available: boolean;
+  enabled?: boolean;
+  loaded: boolean;
+  loading?: boolean;
+  model_name?: string;
+  checkpoint_name?: string;
+  checkpoint_found?: boolean;
+  architecture?: string;
+  base_model?: string;
+  parameters?: string;
+  device?: string;
+  avg_latency_ms?: number | null;
+  cache_entries?: number;
+  reason?: string | null;
+}
+
 export interface TroubleshootingResponse {
   message_id?: string;
   answer_type:
@@ -84,6 +127,61 @@ export interface TroubleshootingResponse {
   retrieval_latency_ms?: number;
   llm_latency_ms?: number;
   total_latency_ms?: number;
+  ocr_result?: {
+    available?: boolean;
+    error_code?: string | null;
+    machine_brand?: string | null;
+    extracted_text?: string;
+    visual_observation?: string;
+    summary?: string;
+    unavailable_reason?: string | null;
+  };
+  visual_analysis?: VisualAnalysis | null;
+  safety_validation?: SafetyValidation | null;
+  inspection_summary?: InspectionSummary | null;
+}
+
+export interface InspectionSummary {
+  inspected_at: string;
+  status: string;
+  equipment: {
+    name?: string | null;
+    detected_brand?: string | null;
+    fault_code?: string | null;
+  };
+  observed_visual_condition?: string | null;
+  detected_or_suspected_abnormalities: Array<{
+    item: string;
+    source: string;
+  }>;
+  image_quality_and_limitations: {
+    quality: string;
+    warnings: string[];
+    confidence_level?: string | null;
+    evidence_score?: number | null;
+    limitations: string[];
+  };
+  severity: {
+    level: string;
+    basis: string;
+  };
+  recommended_actions: string[];
+  manual_references: Array<{
+    citation_id?: string;
+    manual_id?: string;
+    manual_name: string;
+    machine_name?: string;
+    page_start?: number;
+    page_end?: number;
+    section_path?: string;
+  }>;
+  safety_requirements: {
+    loto_required: boolean;
+    hazards_detected: string[];
+    notices: string[];
+  };
+  human_verification_required: boolean;
+  plain_text_report: string;
 }
 
 export interface Message {
@@ -132,6 +230,7 @@ export interface SystemStatusData {
     default_model: string;
     models_available: number;
   };
+  apex?: ApexStatusData;
   runtime: {
     app_name: string;
     version: string;
