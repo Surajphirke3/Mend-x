@@ -34,7 +34,7 @@ export default function ManufacturerLogo({
     return (
       <div className={`inline-flex items-center gap-1.5 ${className}`}>
         <div
-          className={`${currSize.icon} rounded-lg bg-[#00646E] flex items-center justify-center font-black text-white shadow-sm border border-teal-400/30 shrink-0 select-none`}
+          className={`${currSize.icon} rounded-lg bg-[#00646E] flex items-center justify-center font-bold text-white shadow-sm border border-teal-400/30 shrink-0 select-none`}
           title="Siemens OEM Equipment"
         >
           <svg viewBox="0 0 32 32" className="w-4/5 h-4/5" fill="none">
@@ -48,7 +48,7 @@ export default function ManufacturerLogo({
           </svg>
         </div>
         {showText && (
-          <span className="font-bold tracking-wider text-[#00a399] uppercase text-xs">
+          <span className="font-bold text-[#00a399] text-xs">
             SIEMENS
           </span>
         )}
@@ -67,7 +67,7 @@ export default function ManufacturerLogo({
     return (
       <div className={`inline-flex items-center gap-1.5 ${className}`}>
         <div
-          className={`${currSize.icon} rounded-lg bg-[#D12420] flex items-center justify-center text-white font-black shadow-sm border border-red-400/40 shrink-0 select-none`}
+          className={`${currSize.icon} rounded-lg bg-[#D12420] flex items-center justify-center text-white font-bold shadow-sm border border-red-400/40 shrink-0 select-none`}
           title="Allen-Bradley / Rockwell Automation"
         >
           <svg viewBox="0 0 32 32" className="w-4/5 h-4/5" fill="none">
@@ -107,16 +107,16 @@ export default function ManufacturerLogo({
     return (
       <div className={`inline-flex items-center gap-1.5 ${className}`}>
         <div
-          className={`${currSize.icon} rounded-lg bg-gradient-to-tr from-[#005A9E] to-[#0082E6] flex items-center justify-center text-white font-black shadow-sm border border-cyan-400/30 shrink-0 select-none`}
+          className={`${currSize.icon} rounded-lg bg-gradient-to-tr from-[#005A9E] to-[#0082E6] flex items-center justify-center text-white font-bold shadow-sm border border-teal-400/30 shrink-0 select-none`}
           title="GSK CNC (广州数控设备厂)"
         >
           <div className="flex flex-col items-center justify-center leading-none">
-            <span className="font-black text-[9px] tracking-tighter text-white">GSK</span>
-            <span className="font-mono text-[6px] text-cyan-200 font-bold">CNC</span>
+            <span className="font-bold text-xs text-white">GSK</span>
+            <span className="font-mono text-[6px] text-teal-200 font-bold">CNC</span>
           </div>
         </div>
         {showText && (
-          <span className="font-bold tracking-tight text-cyan-400 text-xs">
+          <span className="font-bold tracking-tight text-teal-400 text-xs">
             GSK CNC
           </span>
         )}
@@ -129,13 +129,13 @@ export default function ManufacturerLogo({
     return (
       <div className={`inline-flex items-center gap-1.5 ${className}`}>
         <div
-          className={`${currSize.icon} rounded-lg bg-[#D8232A] flex items-center justify-center text-white font-black shadow-sm border border-red-400/40 shrink-0 select-none`}
+          className={`${currSize.icon} rounded-lg bg-[#D8232A] flex items-center justify-center text-white font-bold shadow-sm border border-red-400/40 shrink-0 select-none`}
           title="Haas Automation Inc."
         >
-          <span className="font-black text-xs tracking-tight text-white">H</span>
+          <span className="font-bold text-xs tracking-tight text-white">H</span>
         </div>
         {showText && (
-          <span className="font-bold tracking-wider text-red-500 uppercase text-xs">
+          <span className="font-bold text-red-500 text-xs">
             HAAS
           </span>
         )}
@@ -148,13 +148,13 @@ export default function ManufacturerLogo({
     return (
       <div className={`inline-flex items-center gap-1.5 ${className}`}>
         <div
-          className={`${currSize.icon} rounded-lg bg-[#FF6600] flex items-center justify-center text-white font-black shadow-sm border border-orange-400/40 shrink-0 select-none`}
+          className={`${currSize.icon} rounded-lg bg-[#FF6600] flex items-center justify-center text-white font-bold shadow-sm border border-amber-400/40 shrink-0 select-none`}
           title="KUKA Industrial Robotics"
         >
-          <span className="font-black text-[8px] tracking-tighter text-white">KUKA</span>
+          <span className="font-bold text-xs text-white">KUKA</span>
         </div>
         {showText && (
-          <span className="font-bold tracking-wider text-orange-500 uppercase text-xs">
+          <span className="font-bold text-amber-500 text-xs">
             KUKA
           </span>
         )}
@@ -167,13 +167,13 @@ export default function ManufacturerLogo({
     return (
       <div className={`inline-flex items-center gap-1.5 ${className}`}>
         <div
-          className={`${currSize.icon} rounded-lg bg-[#FFCC00] flex items-center justify-center text-[#E60012] font-black shadow-sm border border-yellow-300/40 shrink-0 select-none`}
+          className={`${currSize.icon} rounded-lg bg-[#FFCC00] flex items-center justify-center text-[#E60012] font-bold shadow-sm border border-amber-300/40 shrink-0 select-none`}
           title="FANUC CNC & Robotics"
         >
-          <span className="font-black text-[8px] tracking-tighter text-[#E60012]">FANUC</span>
+          <span className="font-bold text-xs text-[#E60012]">FANUC</span>
         </div>
         {showText && (
-          <span className="font-bold tracking-wider text-yellow-500 uppercase text-xs">
+          <span className="font-bold text-amber-500 text-xs">
             FANUC
           </span>
         )}
@@ -208,7 +208,7 @@ export default function ManufacturerLogo({
   return (
     <div className={`inline-flex items-center gap-1.5 ${className}`}>
       <div
-        className={`${currSize.icon} rounded-lg bg-gradient-to-tr from-teal-600 via-indigo-600 to-violet-700 flex items-center justify-center text-white font-black shadow-sm border border-indigo-400/30 shrink-0 select-none`}
+        className={`${currSize.icon} rounded-lg bg-teal-600 flex items-center justify-center text-white font-bold shadow-sm border border-teal-400/30 shrink-0 select-none`}
         title={manufacturer || "OEM Equipment"}
       >
         <svg viewBox="0 0 24 24" className="w-1/2 h-1/2" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -218,7 +218,7 @@ export default function ManufacturerLogo({
         </svg>
       </div>
       {showText && (
-        <span className="font-bold tracking-tight text-indigo-400 text-xs">
+        <span className="font-bold tracking-tight text-teal-400 text-xs">
           {manufacturer || "Industrial OEM"}
         </span>
       )}

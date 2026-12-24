@@ -204,26 +204,26 @@ export default function ExecutionPipelineTracker({
   if (variant === "compact") {
     return (
       <div
-        className={`w-full rounded-2xl bg-slate-900/90 dark:bg-[#0b0f19]/90 border border-slate-700/50 dark:border-white/10 shadow-xl backdrop-blur-xl p-4 space-y-3.5 transition-all text-slate-200 ${className}`}
+        className={`w-full rounded-2xl bg-slate-900/90 dark:bg-[#0b0f19]/90 border border-slate-700/50 dark:border-white/10 shadow-xl p-4 space-y-3.5 transition-all text-slate-200 ${className}`}
       >
         {/* Top Header & Smooth Glowing Progress Bar */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-200">
+              <div className="w-2 h-2 rounded-full bg-teal-400 " />
+              <span className="font-mono text-xs font-bold text-slate-200">
                 Grounding Pipeline Trace
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
+              <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/25">
                 Stage {activeStageId} of 8
               </span>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono text-slate-400">
+              <span className="text-xs font-mono text-slate-400">
                 {isExecuting ? "Executing Live..." : "Complete"}
               </span>
-              <span className="text-xs font-mono font-bold text-cyan-400">
+              <span className="text-xs font-mono font-bold text-teal-400">
                 {progressPercent}%
               </span>
             </div>
@@ -232,10 +232,10 @@ export default function ExecutionPipelineTracker({
           {/* Slim progress bar */}
           <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden relative">
             <div
-              className="h-full bg-gradient-to-r from-cyan-500 via-indigo-500 to-emerald-400 transition-all duration-300 relative"
+              className="h-full bg-teal-500 transition-all duration-300 relative"
               style={{ width: `${progressPercent}%` }}
             >
-              <div className="absolute right-0 top-0 bottom-0 w-2 bg-white shadow-[0_0_8px_#ffffff] animate-pulse" />
+              <div className="absolute right-0 top-0 bottom-0 w-2 bg-white " />
             </div>
           </div>
         </div>
@@ -253,9 +253,9 @@ export default function ExecutionPipelineTracker({
                 title={`Stage ${s.id}: ${s.label} — ${s.subtitle}`}
                 className={`relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-center transition-all ${
                   isActive
-                    ? "border-cyan-500/70 bg-cyan-500/15 shadow-sm scale-105"
+                    ? "border-teal-500/70 bg-teal-500/15 shadow-sm scale-105"
                     : isDone
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                    ? "border-teal-500/40 bg-teal-500/10 text-teal-400"
                     : "border-white/[0.06] bg-white/[0.02] text-slate-500 opacity-50"
                 }`}
               >
@@ -263,10 +263,10 @@ export default function ExecutionPipelineTracker({
                   className="w-3.5 h-3.5 shrink-0 mb-1"
                   style={{ color: isActive ? s.color : isDone ? "#10b981" : undefined }}
                 />
-                <span className="text-[9px] font-mono font-bold leading-none truncate max-w-full">
+                <span className="text-xs font-mono font-bold leading-none truncate max-w-full">
                   0{s.id}
                 </span>
-                <span className="text-[8px] font-medium leading-none truncate max-w-full mt-0.5 hidden md:inline text-slate-400">
+                <span className="text-xs font-medium leading-none truncate max-w-full mt-0.5 hidden md:inline text-slate-400">
                   {s.shortLabel}
                 </span>
               </div>
@@ -277,7 +277,7 @@ export default function ExecutionPipelineTracker({
         {/* Active Stage Callout Box */}
         <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-3 transition-all">
           <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-white/10 bg-black/40 text-cyan-400"
+            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-white/10 bg-black/40 text-teal-400"
           >
             <CurrentIcon className="w-4 h-4" style={{ color: currentStage.color }} />
           </div>
@@ -285,12 +285,12 @@ export default function ExecutionPipelineTracker({
           <div className="space-y-0.5 flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <span
-                className="font-mono text-[11px] font-bold uppercase tracking-wider"
+                className="font-mono text-xs font-bold "
                 style={{ color: currentStage.color }}
               >
                 STAGE 0{currentStage.id}: {currentStage.label}
               </span>
-              <span className="text-[10px] text-slate-400 font-mono truncate hidden sm:inline">
+              <span className="text-xs text-slate-400 font-mono truncate hidden sm:inline">
                 ({currentStage.subtitle})
               </span>
             </div>
@@ -302,14 +302,14 @@ export default function ExecutionPipelineTracker({
 
         {/* Mini Background Terminal Stream */}
         {logs.length > 0 && (
-          <div className="p-2.5 rounded-xl bg-black/60 border border-white/[0.08] font-mono text-[10px] text-slate-400 space-y-1">
+          <div className="p-2.5 rounded-xl bg-black/60 border border-white/[0.08] font-mono text-xs text-slate-400 space-y-1">
             <div className="flex items-center justify-between pb-1 border-b border-white/[0.06]">
               <div className="flex items-center gap-1.5 text-slate-400">
-                <Terminal className="w-3 h-3 text-cyan-400" />
-                <span className="text-[9px] font-bold text-slate-300">Telemetry Stream</span>
+                <Terminal className="w-3 h-3 text-teal-400" />
+                <span className="text-xs font-bold text-slate-300">Telemetry Stream</span>
               </div>
-              <span className="text-[8px] text-cyan-400 font-mono flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              <span className="text-xs text-teal-400 font-mono flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-400 " />
                 SYNCED
               </span>
             </div>
@@ -319,8 +319,8 @@ export default function ExecutionPipelineTracker({
               className="max-h-16 overflow-y-auto space-y-0.5 pt-1 chat-scroll font-mono text-slate-300"
             >
               {logs.slice(-2).map((log, idx) => (
-                <div key={idx} className="flex items-start gap-1.5 truncate text-[10px]">
-                  <span className="text-cyan-400 shrink-0">&gt;</span>
+                <div key={idx} className="flex items-start gap-1.5 truncate text-xs">
+                  <span className="text-teal-400 shrink-0">&gt;</span>
                   <span className="truncate">{log}</span>
                 </div>
               ))}
@@ -340,12 +340,12 @@ export default function ExecutionPipelineTracker({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/[0.08] pb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shadow-[0_0_8px_#14b8a6] animate-pulse" />
-            <span className="font-mono text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
+            <span className="w-2.5 h-2.5 rounded-full bg-teal-500 " />
+            <span className="font-mono text-xs font-bold text-teal-600 dark:text-teal-400 ">
               Live Background Pipeline Tracer
             </span>
           </div>
-          <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
             MANUALS → Document Processing → Chunking → Embeddings → Retrieval → Context Library → LLM Response → Cited Solution
           </h3>
         </div>
@@ -353,7 +353,7 @@ export default function ExecutionPipelineTracker({
         <div className="flex items-center gap-3 shrink-0">
           <div className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs font-mono">
             <span className="text-slate-400">Status: </span>
-            <span className="font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="font-bold text-teal-600 dark:text-teal-400">
               {isExecuting ? `Running Stage 0${activeStageId}...` : "All 8 Stages Complete ✓"}
             </span>
           </div>
@@ -372,9 +372,9 @@ export default function ExecutionPipelineTracker({
               key={s.id}
               className={`p-3 rounded-2xl border text-left flex flex-col justify-between h-28 relative overflow-hidden transition-all ${
                 isActive
-                  ? "ring-2 ring-indigo-500 shadow-md scale-[1.02]"
+                  ? "ring-2 ring-teal-500 shadow-md scale-[1.02]"
                   : isDone
-                  ? "bg-white dark:bg-white/[0.04] border-emerald-500/40"
+                  ? "bg-white dark:bg-white/[0.04] border-teal-500/40"
                   : "bg-slate-50/70 dark:bg-white/[0.02] border-slate-200/80 dark:border-white/[0.06] opacity-60"
               }`}
               style={{
@@ -383,14 +383,14 @@ export default function ExecutionPipelineTracker({
               }}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="font-mono text-[9px] font-bold text-slate-400">
+                <span className="font-mono text-xs font-bold text-slate-400">
                   0{s.id}
                 </span>
                 {isDone ? (
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]" />
+                  <span className="w-2 h-2 rounded-full bg-teal-500 " />
                 ) : isActive ? (
                   <span
-                    className="w-2 h-2 rounded-full animate-ping"
+                    className="w-2 h-2 rounded-full "
                     style={{ backgroundColor: s.color }}
                   />
                 ) : (
@@ -404,20 +404,20 @@ export default function ExecutionPipelineTracker({
                     className="w-4 h-4 shrink-0"
                     style={{ color: isDone || isActive ? s.color : undefined }}
                   />
-                  <span className="font-mono font-bold text-[10px] leading-tight text-slate-800 dark:text-slate-200 truncate">
+                  <span className="font-mono font-bold text-xs leading-tight text-slate-800 dark:text-slate-200 truncate">
                     {s.label}
                   </span>
                 </div>
-                <p className="text-[9px] text-slate-500 line-clamp-1">
+                <p className="text-xs text-slate-500 line-clamp-1">
                   {s.subtitle}
                 </p>
               </div>
 
-              <div className="text-[9px] font-mono text-right w-full">
+              <div className="text-xs font-mono text-right w-full">
                 {isDone ? (
-                  <span className="text-emerald-500 font-bold">✓ DONE</span>
+                  <span className="text-teal-500 font-bold">✓ DONE</span>
                 ) : isActive ? (
-                  <span className="font-bold animate-pulse" style={{ color: s.color }}>
+                  <span className="font-bold " style={{ color: s.color }}>
                     RUNNING
                   </span>
                 ) : (
@@ -440,7 +440,7 @@ export default function ExecutionPipelineTracker({
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <span
-              className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase border"
+              className="px-2.5 py-0.5 rounded text-xs font-mono font-bold border"
               style={{
                 color: currentStage.color,
                 borderColor: currentStage.borderColor,
@@ -458,7 +458,7 @@ export default function ExecutionPipelineTracker({
           </p>
         </div>
 
-        <div className="px-3.5 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-[11px] font-mono text-slate-500 shrink-0">
+        <div className="px-3.5 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs font-mono text-slate-500 shrink-0">
           <span className="text-slate-400">Under the Hood: </span>
           <span className="font-semibold text-slate-800 dark:text-slate-200">
             {currentStage.techDetails}
@@ -473,9 +473,9 @@ export default function ExecutionPipelineTracker({
             <Terminal className="w-4 h-4 text-teal-400" />
             <span className="font-bold text-slate-300">Live Background Worker Terminal</span>
           </div>
-          <div className="flex items-center gap-2 text-[10px]">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-emerald-400">FASTAPI STREAM ACTIVE</span>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-2 h-2 rounded-full bg-teal-400 " />
+            <span className="text-teal-400">FASTAPI STREAM ACTIVE</span>
           </div>
         </div>
 
@@ -486,9 +486,9 @@ export default function ExecutionPipelineTracker({
               <span
                 className={
                   log.includes("CITED SOLUTION")
-                    ? "text-emerald-300 font-bold"
+                    ? "text-teal-300 font-bold"
                     : log.includes("STAGE")
-                    ? "text-indigo-300"
+                    ? "text-teal-300"
                     : "text-slate-300"
                 }
               >

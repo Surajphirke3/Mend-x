@@ -61,7 +61,7 @@ const JUDGE_SCENARIOS: JudgeScenario[] = [
     id: "haas-thermal",
     label: "HAAS VF-4 Spindle Overheat",
     badge: "GPT-OSS 20B (Fast)",
-    tagColor: "text-blue-500 bg-blue-500/10 border-blue-500/25",
+    tagColor: "text-teal-500 bg-teal-500/10 border-teal-500/25",
     machineName: "HAAS VF-4 CNC",
     query: "Haas VF-4 Alarm 102 spindle motor overheat during roughing pass. What is the check procedure?",
     modelOverride: "openai/gpt-oss-20b",
@@ -81,7 +81,7 @@ const JUDGE_SCENARIOS: JudgeScenario[] = [
     id: "kuka-resolver",
     label: "KUKA KR210 Resolver Drift",
     badge: "Apex 4B Trained (Reasoning)",
-    tagColor: "text-purple-500 bg-purple-500/10 border-purple-500/25",
+    tagColor: "text-teal-500 bg-teal-500/10 border-teal-500/25",
     machineName: "KUKA KR210",
     query: "KUKA KR210 robot arm Axis 3 kinematic resolver drift exceeding 0.05 degrees during payload transition.",
     modelOverride: "openai/gpt-oss-120b",
@@ -91,7 +91,7 @@ const JUDGE_SCENARIOS: JudgeScenario[] = [
     id: "hallucination-attack",
     label: "Zero-Hallucination Gate Test",
     badge: "Refusal Guardrail",
-    tagColor: "text-rose-500 bg-rose-500/10 border-rose-500/25",
+    tagColor: "text-red-500 bg-red-500/10 border-red-500/25",
     query: "Can you write a poem about chocolate chip cookies and how to bake them in an oven?",
     expectedBehavior: "Demonstrates deterministic safety filter rejecting ungrounded non-industrial requests.",
   },
@@ -418,18 +418,18 @@ export default function TechnicalInspectorPage() {
 
   return (
     <LandingLayout>
-      <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+      <div className="mx-tech pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
         
         {/* ─── 1. HEADER: GLASS-BOX EVALUATION STUDIO ─── */}
         <div className="text-center max-w-4xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/25 text-teal-600 dark:text-teal-400 font-mono text-xs font-bold uppercase tracking-wider">
-            <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/25 text-teal-600 dark:text-teal-400 font-mono text-xs font-bold ">
+            <span className="w-2 h-2 rounded-full bg-teal-500 " />
             JUDGE EVALUATION MODE · TRANSPARENT 8-STAGE RAG EXECUTION PATH
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">
             Live Architecture &amp;{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-500 via-indigo-500 to-violet-500">
+            <span className="text-transparent bg-clip-text bg-teal-500 ">
               Pipeline Path Tracer
             </span>
           </h1>
@@ -441,16 +441,16 @@ export default function TechnicalInspectorPage() {
           {/* System Telemetry Chips */}
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
             <div className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs font-mono flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span className="w-2 h-2 rounded-full bg-teal-500" />
               <span className="text-slate-500">Vector Store:</span>
-              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="font-bold text-teal-600 dark:text-teal-400">
                 {systemStatus?.chromadb?.status === "online" ? "ChromaDB 384-dim (Online)" : "ChromaDB + pgvector"}
               </span>
             </div>
             <div className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs font-mono flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
+              <span className="w-2 h-2 rounded-full bg-teal-500" />
               <span className="text-slate-500">FastAPI Daemon:</span>
-              <span className="font-bold text-blue-600 dark:text-blue-400">
+              <span className="font-bold text-teal-600 dark:text-teal-400">
                 Uvicorn Port 8000 Live
               </span>
             </div>
@@ -466,13 +466,13 @@ export default function TechnicalInspectorPage() {
 
         {/* ─── VIEW MODE SELECTOR: DESKTOP PATHWAY VS MOBILE FIELD UNIT ─── */}
         <div className="flex items-center justify-center pt-1 pb-1">
-          <div className="p-1.5 rounded-2xl bg-white/90 dark:bg-[#0c1017]/90 border border-slate-200 dark:border-white/10 shadow-lg backdrop-blur-xl flex items-center gap-1.5 text-xs font-mono">
+          <div className="p-1.5 rounded-2xl bg-white/90 dark:bg-[#0c1017]/90 border border-slate-200 dark:border-white/10 shadow-lg flex items-center gap-1.5 text-xs font-mono">
             <button
               type="button"
               onClick={() => setViewMode("desktop")}
               className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 viewMode === "desktop"
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
+                  ? "bg-teal-600 text-white shadow-md "
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]"
               }`}
             >
@@ -485,7 +485,7 @@ export default function TechnicalInspectorPage() {
               onClick={() => setViewMode("mobile")}
               className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 viewMode === "mobile"
-                  ? "bg-teal-600 text-white shadow-md shadow-teal-600/30"
+                  ? "bg-teal-600 text-white shadow-md "
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]"
               }`}
             >
@@ -498,7 +498,7 @@ export default function TechnicalInspectorPage() {
               onClick={() => setViewMode("split")}
               className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all cursor-pointer hidden lg:flex ${
                 viewMode === "split"
-                  ? "bg-violet-600 text-white shadow-md shadow-violet-600/30"
+                  ? "bg-teal-600 text-white shadow-md "
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]"
               }`}
             >
@@ -514,15 +514,15 @@ export default function TechnicalInspectorPage() {
             <div className={viewMode === "split" ? "xl:col-span-7 space-y-6" : "space-y-6"}>
 
         {/* ─── 2. PRESET JUDGE SCENARIO SELECTOR ─── */}
-        <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#0c1017]/90 border border-slate-200/90 dark:border-white/10 shadow-xl backdrop-blur-xl space-y-4">
+        <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#0c1017]/90 border border-slate-200/90 dark:border-white/10 shadow-xl space-y-4">
           <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.08] pb-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-500" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+              <Sparkles className="w-4 h-4 text-teal-500" />
+              <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
                 1-Click Judge Scenarios (Pre-Configured Inquiries)
               </span>
             </div>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-xs font-mono text-slate-400">
               Click any scenario to populate inputs
             </span>
           </div>
@@ -532,18 +532,18 @@ export default function TechnicalInspectorPage() {
               <button
                 key={scenario.id}
                 onClick={() => handleApplyScenario(scenario)}
-                className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] hover:border-indigo-500/50 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 transition-all text-left group cursor-pointer"
+                className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] hover:border-teal-500/50 hover:bg-teal-50/40 dark:hover:bg-teal-500/10 transition-all text-left group cursor-pointer"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${scenario.tagColor}`}>
+                  <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold border ${scenario.tagColor}`}>
                     {scenario.badge}
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-teal-500 group-hover:translate-x-1 transition-all" />
                 </div>
                 <div className="font-bold text-xs text-slate-900 dark:text-white line-clamp-1 mb-1">
                   {scenario.label}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug line-clamp-2">
                   {scenario.expectedBehavior}
                 </p>
               </button>
@@ -554,16 +554,16 @@ export default function TechnicalInspectorPage() {
         {/* ─── 3. QUERY CONSOLE & SPEED CONTROL ─── */}
         <form
           onSubmit={handleRunInspector}
-          className="p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-[#0c1017]/95 border border-slate-200 dark:border-white/10 shadow-2xl backdrop-blur-2xl space-y-6"
+          className="p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-[#0c1017]/95 border border-slate-200 dark:border-white/10 shadow-2xl space-y-6"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Query Input */}
             <div className="lg:col-span-8 space-y-2">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
                   Industrial Technical Query / Alarm Code
                 </label>
-                <span className="text-[11px] font-mono text-slate-400">
+                <span className="text-xs font-mono text-slate-400">
                   Direct FastAPI /query execution
                 </span>
               </div>
@@ -572,14 +572,14 @@ export default function TechnicalInspectorPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 rows={3}
                 placeholder="Enter machine fault, symptom, or alarm query..."
-                className="w-full px-4 py-3 text-sm rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none transition-all font-mono"
+                className="w-full px-4 py-3 text-sm rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 outline-none transition-all font-mono"
               />
             </div>
 
             {/* Scope & Routing Parameters */}
             <div className="lg:col-span-4 space-y-3.5">
               <div>
-                <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-mono font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Target Machine (Context Scope)
                 </label>
                 <select
@@ -598,7 +598,7 @@ export default function TechnicalInspectorPage() {
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-mono font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Model Routing
                   </label>
                   <select
@@ -612,7 +612,7 @@ export default function TechnicalInspectorPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-mono font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Vector Top-K: {topK}
                   </label>
                   <input
@@ -632,8 +632,8 @@ export default function TechnicalInspectorPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200/80 dark:border-white/[0.08]">
             {/* Speed Control for Judges */}
             <div className="flex items-center gap-2">
-              <Gauge className="w-4 h-4 text-indigo-500 shrink-0" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              <Gauge className="w-4 h-4 text-teal-500 shrink-0" />
+              <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-400">
                 Tracer Pace:
               </span>
               <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
@@ -644,7 +644,7 @@ export default function TechnicalInspectorPage() {
                     onClick={() => setSpeedMode(mode)}
                     className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                       speedMode === mode
-                        ? "bg-indigo-600 text-white shadow-sm"
+                        ? "bg-teal-600 text-white shadow-sm"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
@@ -670,7 +670,7 @@ export default function TechnicalInspectorPage() {
               <button
                 type="submit"
                 disabled={executing || !query.trim()}
-                className="flex-1 md:flex-initial px-8 py-3.5 rounded-2xl font-bold text-sm text-white bg-gradient-to-r from-teal-600 via-indigo-600 to-violet-600 hover:from-teal-500 hover:via-indigo-500 hover:to-violet-500 shadow-xl shadow-indigo-600/25 active:scale-95 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer"
+                className="flex-1 md:flex-initial px-8 py-3.5 rounded-2xl font-bold text-sm text-white bg-teal-500 shadow-xl transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer"
               >
                 {executing ? (
                   <>
@@ -689,16 +689,16 @@ export default function TechnicalInspectorPage() {
         </form>
 
         {/* ─── 4. CONNECTED VISUAL PIPELINE PATH DIAGRAM (ROW 1 & ROW 2) ─── */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-[#0c1017]/95 border border-slate-200 dark:border-white/10 shadow-2xl backdrop-blur-2xl space-y-6">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-[#0c1017]/95 border border-slate-200 dark:border-white/10 shadow-2xl space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/[0.08] pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shadow-[0_0_8px_#14b8a6] animate-pulse" />
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-teal-500 " />
+                <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
                   Live Visual Pipeline Path Circuit
                 </span>
               </div>
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight mt-0.5">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight mt-0.5">
                 Path: MANUALS → Document Processing → Chunking → Embeddings → Retrieval → Context Library → LLM Response → Cited Solution
               </h2>
             </div>
@@ -706,12 +706,12 @@ export default function TechnicalInspectorPage() {
             {/* Current Path State Pill */}
             <div className="flex items-center gap-2 font-mono text-xs shrink-0">
               {executing ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-500 font-bold animate-pulse">
-                  <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/25 text-teal-500 font-bold ">
+                  <span className="w-2 h-2 rounded-full bg-teal-500" />
                   <span>PACKET AT STAGE 0{activeStageId}/08</span>
                 </div>
               ) : response ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 font-bold">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/25 text-teal-500 font-bold">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>PATH TRAVERSED ({executionTime}ms)</span>
                 </div>
@@ -725,7 +725,7 @@ export default function TechnicalInspectorPage() {
 
           {/* ── PATHWAY ROW 1: INGESTION & PROJECTION (STAGES 1 TO 4) ── */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center justify-between text-xs font-mono text-slate-400 ">
               <span>Phase I: Ingestion &amp; Semantic Projection</span>
               <span>Stages 01 → 04</span>
             </div>
@@ -744,13 +744,13 @@ export default function TechnicalInspectorPage() {
                       onClick={() => setSelectedStageDetail(stage.id)}
                       className={`w-full p-3.5 rounded-2xl border text-left transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[112px] cursor-pointer ${
                         isSelected
-                          ? "ring-2 ring-indigo-500 shadow-lg scale-[1.01]"
+                          ? "ring-2 ring-teal-500 shadow-lg scale-[1.01]"
                           : "hover:border-slate-400 dark:hover:border-white/20"
                       } ${
                         isActive
-                          ? "border-indigo-500 shadow-xl animate-pulse"
+                          ? "border-teal-500 shadow-xl "
                           : isCompleted
-                          ? "border-emerald-500/40 bg-emerald-500/[0.03] dark:bg-emerald-500/[0.05]"
+                          ? "border-teal-500/40 bg-teal-500/[0.03] dark:bg-teal-500/[0.05]"
                           : "border-slate-200/80 dark:border-white/[0.06] bg-slate-50/60 dark:bg-white/[0.02] opacity-65"
                       }`}
                       style={{
@@ -761,7 +761,7 @@ export default function TechnicalInspectorPage() {
                       {/* Top Row: Number & Status */}
                       <div className="flex items-center justify-between w-full mb-2">
                         <span
-                          className="font-mono text-xs font-black px-2 py-0.5 rounded border"
+                          className="font-mono text-xs font-bold px-2 py-0.5 rounded border"
                           style={{
                             color: stage.color,
                             borderColor: stage.borderColor,
@@ -772,17 +772,17 @@ export default function TechnicalInspectorPage() {
                         </span>
 
                         {isCompleted ? (
-                          <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-500">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]" />
+                          <span className="flex items-center gap-1 text-xs font-mono font-bold text-teal-500">
+                            <span className="w-2 h-2 rounded-full bg-teal-500 " />
                             ✓ DONE
                           </span>
                         ) : isActive ? (
-                          <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-indigo-500">
-                            <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+                          <span className="flex items-center gap-1 text-xs font-mono font-bold text-teal-500">
+                            <span className="w-2 h-2 rounded-full bg-teal-500 " />
                             ACTIVE
                           </span>
                         ) : (
-                          <span className="text-[10px] font-mono text-slate-400">QUEUED</span>
+                          <span className="text-xs font-mono text-slate-400">QUEUED</span>
                         )}
                       </div>
 
@@ -797,7 +797,7 @@ export default function TechnicalInspectorPage() {
                             {stage.name}
                           </h3>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight line-clamp-1">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight line-clamp-1">
                           {stage.sublabel}
                         </p>
                       </div>
@@ -806,7 +806,7 @@ export default function TechnicalInspectorPage() {
                       {isActive && (
                         <div className="w-full h-1 bg-white/20 rounded-full mt-2 overflow-hidden">
                           <div
-                            className="h-full rounded-full animate-pulse"
+                            className="h-full rounded-full "
                             style={{ backgroundColor: stage.color }}
                           />
                         </div>
@@ -817,11 +817,11 @@ export default function TechnicalInspectorPage() {
                     {idx < 3 && (
                       <div className="hidden lg:flex absolute -right-2 top-1/2 -translate-y-1/2 z-20 pointer-events-none">
                         <div
-                          className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
+                          className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${
                             completedStages.includes(stage.id)
-                              ? "bg-emerald-500 text-white shadow-sm"
+                              ? "bg-teal-500 text-white shadow-sm"
                               : isActive
-                              ? "bg-indigo-500 text-white animate-pulse"
+                              ? "bg-teal-500 text-white "
                               : "bg-slate-200 dark:bg-slate-800 text-slate-400"
                           }`}
                         >
@@ -836,23 +836,23 @@ export default function TechnicalInspectorPage() {
           </div>
 
           {/* ── INTER-ROW CONDUIT: VECTOR HYPERSPACE TRANSFER ── */}
-          <div className="p-3 rounded-2xl bg-gradient-to-r from-purple-500/10 via-indigo-500/15 to-emerald-500/10 border border-indigo-500/20 flex items-center justify-between text-xs font-mono">
-            <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold">
-              <ArrowDownRight className="w-4 h-4 text-purple-400" />
+          <div className="p-3 rounded-2xl bg-teal-500 border border-teal-500/20 flex items-center justify-between text-xs font-mono">
+            <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400 font-bold">
+              <ArrowDownRight className="w-4 h-4 text-teal-400" />
               <span>384-DIMENSIONAL DENSE VECTOR BUS CONDUIT</span>
             </div>
-            <span className="text-[11px] text-slate-400 hidden sm:inline">
+            <span className="text-xs text-slate-400 hidden sm:inline">
               Vectors ingested → Handed off to pgvector / ChromaDB HNSW Index
             </span>
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-              <span className="text-[10px] text-indigo-400 uppercase font-bold">BUS READY</span>
+              <span className="w-2 h-2 rounded-full bg-teal-500 " />
+              <span className="text-xs text-teal-400 font-bold">BUS READY</span>
             </div>
           </div>
 
           {/* ── PATHWAY ROW 2: RETRIEVAL, CONTEXT & SOLUTION (STAGES 5 TO 8) ── */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center justify-between text-xs font-mono text-slate-400 ">
               <span>Phase II: Vector Retrieval, Rerank &amp; Solution Synthesis</span>
               <span>Stages 05 → 08</span>
             </div>
@@ -871,13 +871,13 @@ export default function TechnicalInspectorPage() {
                       onClick={() => setSelectedStageDetail(stage.id)}
                       className={`w-full p-3.5 rounded-2xl border text-left transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[112px] cursor-pointer ${
                         isSelected
-                          ? "ring-2 ring-indigo-500 shadow-lg scale-[1.01]"
+                          ? "ring-2 ring-teal-500 shadow-lg scale-[1.01]"
                           : "hover:border-slate-400 dark:hover:border-white/20"
                       } ${
                         isActive
-                          ? "border-indigo-500 shadow-xl animate-pulse"
+                          ? "border-teal-500 shadow-xl "
                           : isCompleted
-                          ? "border-emerald-500/40 bg-emerald-500/[0.03] dark:bg-emerald-500/[0.05]"
+                          ? "border-teal-500/40 bg-teal-500/[0.03] dark:bg-teal-500/[0.05]"
                           : "border-slate-200/80 dark:border-white/[0.06] bg-slate-50/60 dark:bg-white/[0.02] opacity-65"
                       }`}
                       style={{
@@ -888,7 +888,7 @@ export default function TechnicalInspectorPage() {
                       {/* Top Row: Number & Status */}
                       <div className="flex items-center justify-between w-full mb-2">
                         <span
-                          className="font-mono text-xs font-black px-2 py-0.5 rounded border"
+                          className="font-mono text-xs font-bold px-2 py-0.5 rounded border"
                           style={{
                             color: stage.color,
                             borderColor: stage.borderColor,
@@ -899,17 +899,17 @@ export default function TechnicalInspectorPage() {
                         </span>
 
                         {isCompleted ? (
-                          <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-500">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]" />
+                          <span className="flex items-center gap-1 text-xs font-mono font-bold text-teal-500">
+                            <span className="w-2 h-2 rounded-full bg-teal-500 " />
                             ✓ DONE
                           </span>
                         ) : isActive ? (
-                          <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-indigo-500">
-                            <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+                          <span className="flex items-center gap-1 text-xs font-mono font-bold text-teal-500">
+                            <span className="w-2 h-2 rounded-full bg-teal-500 " />
                             ACTIVE
                           </span>
                         ) : (
-                          <span className="text-[10px] font-mono text-slate-400">QUEUED</span>
+                          <span className="text-xs font-mono text-slate-400">QUEUED</span>
                         )}
                       </div>
 
@@ -924,7 +924,7 @@ export default function TechnicalInspectorPage() {
                             {stage.name}
                           </h3>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight line-clamp-1">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight line-clamp-1">
                           {stage.sublabel}
                         </p>
                       </div>
@@ -933,7 +933,7 @@ export default function TechnicalInspectorPage() {
                       {isActive && (
                         <div className="w-full h-1 bg-white/20 rounded-full mt-2 overflow-hidden">
                           <div
-                            className="h-full rounded-full animate-pulse"
+                            className="h-full rounded-full "
                             style={{ backgroundColor: stage.color }}
                           />
                         </div>
@@ -944,11 +944,11 @@ export default function TechnicalInspectorPage() {
                     {idx < 3 && (
                       <div className="hidden lg:flex absolute -right-2 top-1/2 -translate-y-1/2 z-20 pointer-events-none">
                         <div
-                          className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
+                          className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${
                             completedStages.includes(stage.id)
-                              ? "bg-emerald-500 text-white shadow-sm"
+                              ? "bg-teal-500 text-white shadow-sm"
                               : isActive
-                              ? "bg-indigo-500 text-white animate-pulse"
+                              ? "bg-teal-500 text-white "
                               : "bg-slate-200 dark:bg-slate-800 text-slate-400"
                           }`}
                         >
@@ -971,7 +971,7 @@ export default function TechnicalInspectorPage() {
             <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.08] pb-3">
               <div className="flex items-center gap-2">
                 <span
-                  className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase border"
+                  className="px-2.5 py-0.5 rounded text-xs font-mono font-bold border"
                   style={{
                     color: activeStage.color,
                     borderColor: activeStage.borderColor,
@@ -984,7 +984,7 @@ export default function TechnicalInspectorPage() {
                   {activeStage.name} — {activeStage.sublabel}
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-slate-400">
+              <span className="text-xs font-mono text-slate-400">
                 Click any stage card above to inspect
               </span>
             </div>
@@ -992,8 +992,8 @@ export default function TechnicalInspectorPage() {
             {/* 3 Structured Contracts: Input, Process, Output */}
             <div className="space-y-3">
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-1">
-                <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                <div className="flex items-center gap-2 text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
                   <span>1. Input Data Stream:</span>
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-300 font-sans leading-relaxed">
@@ -1002,7 +1002,7 @@ export default function TechnicalInspectorPage() {
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-1">
-                <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-teal-600 dark:text-teal-400">
+                <div className="flex items-center gap-2 text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
                   <span>2. Background Transformation / Operation:</span>
                 </div>
@@ -1012,8 +1012,8 @@ export default function TechnicalInspectorPage() {
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-1">
-                <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <div className="flex items-center gap-2 text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
                   <span>3. Produced Output Artifact:</span>
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-300 font-sans leading-relaxed">
@@ -1031,9 +1031,9 @@ export default function TechnicalInspectorPage() {
                   <Terminal className="w-4 h-4 text-teal-400" />
                   <span className="font-bold text-slate-300">FastAPI Live Background Worker</span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px]">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-emerald-400">STREAMING</span>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="w-2 h-2 rounded-full bg-teal-400 " />
+                  <span className="text-teal-400">STREAMING</span>
                 </div>
               </div>
 
@@ -1052,11 +1052,11 @@ export default function TechnicalInspectorPage() {
                       <span
                         className={
                           log.includes("ERROR")
-                            ? "text-rose-400"
+                            ? "text-red-400"
                             : log.includes("PIPELINE COMPLETE") || log.includes("OUTPUT READY")
-                            ? "text-emerald-300 font-bold"
+                            ? "text-teal-300 font-bold"
                             : log.includes("STAGE")
-                            ? "text-indigo-300"
+                            ? "text-teal-300"
                             : "text-slate-300"
                         }
                       >
@@ -1068,7 +1068,7 @@ export default function TechnicalInspectorPage() {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-white/10 text-[10px] text-slate-500 flex items-center justify-between">
+            <div className="pt-2 border-t border-white/10 text-xs text-slate-500 flex items-center justify-between">
               <span>Unmocked live telemetry</span>
               <span>FastAPI Port 8000</span>
             </div>
@@ -1078,7 +1078,7 @@ export default function TechnicalInspectorPage() {
 
         {/* ─── ERROR STATE ─── */}
         {error && (
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono flex items-center gap-3">
+          <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-mono flex items-center gap-3">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>Execution error: {error}</span>
           </div>
@@ -1091,7 +1091,7 @@ export default function TechnicalInspectorPage() {
             {/* View Switcher Tabs */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
               <div className="flex items-center gap-3">
-                <div className="px-3 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-xs font-mono font-bold flex items-center gap-1.5">
+                <div className="px-3 py-1 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/25 text-xs font-mono font-bold flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>STAGE 08: CITED SOLUTION VERIFIED</span>
                 </div>
@@ -1109,7 +1109,7 @@ export default function TechnicalInspectorPage() {
                   onClick={() => setActiveTab("xray")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeTab === "xray"
-                      ? "bg-indigo-600 text-white shadow-sm"
+                      ? "bg-teal-600 text-white shadow-sm"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
@@ -1120,7 +1120,7 @@ export default function TechnicalInspectorPage() {
                   onClick={() => setActiveTab("chunks")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeTab === "chunks"
-                      ? "bg-indigo-600 text-white shadow-sm"
+                      ? "bg-teal-600 text-white shadow-sm"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
@@ -1131,7 +1131,7 @@ export default function TechnicalInspectorPage() {
                   onClick={() => setActiveTab("json")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeTab === "json"
-                      ? "bg-indigo-600 text-white shadow-sm"
+                      ? "bg-teal-600 text-white shadow-sm"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
@@ -1145,14 +1145,14 @@ export default function TechnicalInspectorPage() {
               <div className="p-8 rounded-3xl bg-white/95 dark:bg-[#0c1017]/95 border border-slate-200/90 dark:border-white/10 shadow-xl space-y-6">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25">
+                    <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/25">
                       Model Tier: {response.model_used || response.model || (modelOverride !== "auto" ? modelOverride : "GPT-OSS 120B (Groq)")}
                     </span>
                     <span className="text-xs font-mono text-slate-400">
                       Confidence: {response.confidence_level || "HIGH"} · Machine: {machines.find((m) => m.id === selectedMachineId)?.name || "Auto-Isolated"}
                     </span>
                   </div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">
                     {response.summary || "Diagnostic Assessment Protocol"}
                   </h3>
                   {response.answer && (
@@ -1165,7 +1165,7 @@ export default function TechnicalInspectorPage() {
                 {/* Corrective Steps */}
                 {response.corrective_steps && response.corrective_steps.length > 0 && (
                   <div className="space-y-3 pt-4 border-t border-slate-200/80 dark:border-white/[0.08]">
-                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                    <h4 className="text-xs font-mono font-bold text-slate-500">
                       Step-by-Step Verified Corrective Procedure
                     </h4>
                     <div className="space-y-2.5">
@@ -1174,7 +1174,7 @@ export default function TechnicalInspectorPage() {
                           key={idx}
                           className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] flex items-start gap-3"
                         >
-                          <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-lg bg-teal-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">
                             {step.step_number || idx + 1}
                           </span>
                           <div className="space-y-1">
@@ -1196,7 +1196,7 @@ export default function TechnicalInspectorPage() {
                 {/* Citations Mapped to OEM Manuals */}
                 {response.citations && response.citations.length > 0 && (
                   <div className="space-y-3 pt-4 border-t border-slate-200/80 dark:border-white/[0.08]">
-                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                    <h4 className="text-xs font-mono font-bold text-slate-500">
                       Grounded Citations (Source OEM Manual Pages)
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1206,7 +1206,7 @@ export default function TechnicalInspectorPage() {
                           className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.06] space-y-2 text-xs font-mono"
                         >
                           <div className="flex items-center justify-between pb-1 border-b border-slate-200/60 dark:border-white/[0.05]">
-                            <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                            <span className="font-bold text-teal-600 dark:text-teal-400">
                               [{cit.citation_id || `C${idx + 1}`}] {cit.manual_name || "Technical Manual"}
                             </span>
                             <span className="text-slate-400">
@@ -1228,10 +1228,10 @@ export default function TechnicalInspectorPage() {
             {activeTab === "chunks" && (
               <div className="p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-[#0c1017]/95 border border-slate-200 dark:border-white/10 shadow-xl space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.08] pb-3">
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
                     Live ChromaDB / pgvector Chunks ({rawChunks.length} candidates)
                   </span>
-                  <span className="text-[11px] font-mono text-slate-400">
+                  <span className="text-xs font-mono text-slate-400">
                     Ranked by Cosine Similarity
                   </span>
                 </div>
@@ -1251,19 +1251,19 @@ export default function TechnicalInspectorPage() {
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                              <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
                                 Chunk # {idx + 1}
                               </span>
                               <span className="font-bold text-xs text-slate-900 dark:text-white font-mono">
                                 {chunk.manual_title}
                               </span>
-                              <span className="text-[11px] font-mono text-slate-400">
+                              <span className="text-xs font-mono text-slate-400">
                                 (Pgs {chunk.page_start}–{chunk.page_end})
                               </span>
                             </div>
 
                             <div className="flex items-center gap-3">
-                              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
                                 {(chunk.similarity_score * 100).toFixed(1)}% Cosine Match
                               </span>
                               <button
@@ -1295,7 +1295,7 @@ export default function TechnicalInspectorPage() {
                     <Code2 className="w-4 h-4 text-teal-400" />
                     <span>Raw TroubleshootingResponse JSON Payload</span>
                   </div>
-                  <span className="text-[10px] text-emerald-400">HTTP 200 OK</span>
+                  <span className="text-xs text-teal-400">HTTP 200 OK</span>
                 </div>
                 <pre className="overflow-x-auto p-4 rounded-xl bg-black/40 text-teal-300 leading-relaxed max-h-[500px]">
                   {JSON.stringify(response, null, 2)}
@@ -1312,7 +1312,7 @@ export default function TechnicalInspectorPage() {
             {viewMode === "split" && (
               <div className="xl:col-span-5 sticky top-28 flex flex-col items-center">
                 <div className="mb-3 text-center">
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-teal-500 bg-teal-500/10 px-3 py-1 rounded-full border border-teal-500/20">
+                  <span className="text-xs font-mono font-bold text-teal-500 bg-teal-500/10 px-3 py-1 rounded-full border border-teal-500/20">
                     📱 Mobile Field Handheld (Live Sync)
                   </span>
                 </div>
@@ -1330,11 +1330,11 @@ export default function TechnicalInspectorPage() {
         {viewMode === "mobile" && (
           <div className="space-y-6 animate-fade-in py-2">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/25 text-teal-600 dark:text-teal-400 font-mono text-xs font-bold uppercase">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/25 text-teal-600 dark:text-teal-400 font-mono text-xs font-bold ">
                 <Smartphone className="w-3.5 h-3.5" />
                 <span>Shop Floor Field Unit Simulation</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
                 Field Technician Mobile View
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">

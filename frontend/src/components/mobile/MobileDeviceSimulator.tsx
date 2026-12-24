@@ -430,8 +430,8 @@ export default function MobileDeviceSimulator({
     <div className={`flex flex-col items-center justify-center space-y-6 ${className}`}>
       
       {/* ── Top Controls: Device Skin & Scale ── */}
-      <div className="flex flex-wrap items-center justify-center gap-3 p-2 rounded-2xl bg-white/90 dark:bg-[#0c1017]/90 border border-slate-200 dark:border-white/10 shadow-lg backdrop-blur-xl text-xs font-mono">
-        <div className="flex items-center gap-1.5 px-2 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+      <div className="flex flex-wrap items-center justify-center gap-3 p-2 rounded-2xl bg-white/90 dark:bg-[#0c1017]/90 border border-slate-200 dark:border-white/10 shadow-lg text-xs font-mono">
+        <div className="flex items-center gap-1.5 px-2 text-slate-500 font-bold text-xs">
           <span>Device Simulation:</span>
         </div>
 
@@ -442,7 +442,7 @@ export default function MobileDeviceSimulator({
             onClick={() => setDeviceSkin("iphone")}
             className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
               deviceSkin === "iphone"
-                ? "bg-indigo-600 text-white shadow-sm"
+                ? "bg-teal-600 text-white shadow-sm"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
@@ -468,7 +468,7 @@ export default function MobileDeviceSimulator({
               key={s}
               type="button"
               onClick={() => setScale(s)}
-              className={`px-2 py-0.5 rounded text-[11px] transition-all cursor-pointer ${
+              className={`px-2 py-0.5 rounded text-xs transition-all cursor-pointer ${
                 scale === s
                   ? "bg-slate-800 dark:bg-white text-white dark:text-slate-900 font-bold"
                   : "text-slate-400 hover:text-slate-700 dark:hover:text-white"
@@ -497,23 +497,23 @@ export default function MobileDeviceSimulator({
         style={{ transform: `scale(${scale})` }}
       >
         <div
-          className={`relative overflow-hidden transition-all duration-300 select-none shadow-[0_25px_70px_rgba(0,0,0,0.65)] ${
+          className={`relative overflow-hidden transition-all duration-300 select-none ${
             deviceSkin === "iphone"
               ? "w-[390px] h-[810px] rounded-[52px] bg-[#090b10] border-[10px] border-[#2d313d] ring-1 ring-white/20"
-              : "w-[410px] h-[830px] rounded-[36px] bg-[#0c0d12] border-[14px] border-[#22242c] ring-4 ring-[#eab308]/80 shadow-[0_0_30px_rgba(234,179,8,0.2)]"
+              : "w-[410px] h-[830px] rounded-[36px] bg-[#0c0d12] border-[14px] border-[#22242c] ring-4 ring-[#eab308]/80 "
           }`}
         >
           {/* Rugged Bumper Accents (if Zebra mode) */}
           {deviceSkin === "rugged" && (
             <>
-              <div className="absolute top-0 left-0 w-8 h-8 rounded-br-2xl bg-amber-500 z-50 pointer-events-none flex items-center justify-center font-mono text-[8px] font-black text-black">
+              <div className="absolute top-0 left-0 w-8 h-8 rounded-br-2xl bg-amber-500 z-50 pointer-events-none flex items-center justify-center font-mono text-xs font-bold text-black">
                 IP68
               </div>
               <div className="absolute top-0 right-0 w-8 h-8 rounded-bl-2xl bg-amber-500 z-50 pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-8 h-8 rounded-tr-2xl bg-amber-500 z-50 pointer-events-none" />
               <div className="absolute bottom-0 right-0 w-8 h-8 rounded-tl-2xl bg-amber-500 z-50 pointer-events-none" />
               {/* Laser Scan Window Bar */}
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-3 rounded-t-lg bg-red-600/80 border border-red-400 z-50 flex items-center justify-center text-[7px] font-mono text-white tracking-widest uppercase">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-3 rounded-t-lg bg-red-600/80 border border-red-400 z-50 flex items-center justify-center text-[7px] font-mono text-white ">
                 LASER BARCODE
               </div>
             </>
@@ -523,7 +523,7 @@ export default function MobileDeviceSimulator({
           {deviceSkin === "iphone" && (
             <div className="absolute top-3.5 left-1/2 -translate-x-1/2 w-28 h-7 rounded-full bg-black z-50 flex items-center justify-between px-2.5 shadow-md">
               <div className="w-2.5 h-2.5 rounded-full bg-[#111] border border-[#222]" />
-              <div className="w-2 h-2 rounded-full bg-emerald-500/80 animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-teal-500/80 " />
             </div>
           )}
 
@@ -531,12 +531,12 @@ export default function MobileDeviceSimulator({
           <div className="w-full h-full flex flex-col bg-[#07090e] text-slate-100 font-sans text-xs relative pt-11 pb-6">
             
             {/* 1. Mobile Status Bar */}
-            <div className="absolute top-3 left-0 right-0 px-6 flex items-center justify-between text-[11px] font-semibold text-slate-300 z-40 select-none">
-              <span className="font-mono text-[11px] font-bold tracking-tight text-white">{liveTime || "09:41:00"}</span>
+            <div className="absolute top-3 left-0 right-0 px-6 flex items-center justify-between text-xs font-semibold text-slate-300 z-40 select-none">
+              <span className="font-mono text-xs font-bold tracking-tight text-white">{liveTime || "09:41:00"}</span>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-mono font-bold text-teal-400">5G</span>
+                <span className="text-xs font-mono font-bold text-teal-400">5G</span>
                 <Wifi className="w-3.5 h-3.5" />
-                <Battery className="w-4 h-4 text-emerald-400" />
+                <Battery className="w-4 h-4 text-teal-400" />
               </div>
             </div>
 
@@ -558,7 +558,7 @@ export default function MobileDeviceSimulator({
                 : manuals;
 
               return (
-                <div className="px-3 py-2 bg-[#0c0f17]/95 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-2 shrink-0 z-30">
+                <div className="px-3 py-2 bg-[#0c0f17]/95 border-b border-white/10 flex items-center justify-between gap-2 shrink-0 z-30">
                   {/* Left: App Logo + Equipment Selector Trigger */}
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     <div className="w-7 h-7 rounded-xl p-1 bg-white/[0.08] border border-white/15 flex items-center justify-center shadow-md shrink-0">
@@ -585,7 +585,7 @@ export default function MobileDeviceSimulator({
                         className="shrink-0"
                       />
                       <span
-                        className="font-bold text-[11px] text-white truncate"
+                        className="font-bold text-xs text-white truncate"
                         title={activeMachine?.name || "All Fleet / Global"}
                       >
                         {activeMachine?.name || "All Fleet / Global"}
@@ -603,7 +603,7 @@ export default function MobileDeviceSimulator({
                       title="Tap to view grounded manuals"
                     >
                       <FileText className="w-3 h-3 text-teal-400" />
-                      <span className="font-mono text-[10px] font-bold">
+                      <span className="font-mono text-xs font-bold">
                         {matchedManuals.length}
                       </span>
                     </button>
@@ -611,7 +611,7 @@ export default function MobileDeviceSimulator({
                     <select
                       value={selectedModel}
                       onChange={(e) => setSelectedModel(e.target.value)}
-                      className="px-1.5 py-1 rounded-xl bg-black/50 border border-white/15 text-[9px] font-mono text-slate-200 outline-none max-w-[85px] cursor-pointer"
+                      className="px-1.5 py-1 rounded-xl bg-black/50 border border-white/15 text-xs font-mono text-slate-200 outline-none max-w-[85px] cursor-pointer"
                     >
                       <option value="auto">Auto</option>
                       <option value="openai/gpt-oss-120b">120B</option>
@@ -625,7 +625,7 @@ export default function MobileDeviceSimulator({
                       title="Open Camera Scanner"
                       className={`p-1.5 rounded-xl border transition-all cursor-pointer ${
                         isCameraOpen || attachedImage
-                          ? "bg-indigo-600 text-white border-indigo-400 shadow-[0_0_10px_rgba(99,102,241,0.5)]"
+                          ? "bg-teal-600 text-white border-teal-400 "
                           : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
                       }`}
                     >
@@ -647,7 +647,7 @@ export default function MobileDeviceSimulator({
                   className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"} space-y-1`}
                 >
                   {/* Sender & Timestamp */}
-                  <span className="text-[9px] font-mono text-slate-500 px-1 flex items-center gap-1.5">
+                  <span className="text-xs font-mono text-slate-500 px-1 flex items-center gap-1.5">
                     {msg.sender === "ai" && (
                       <Image
                         src="/brand-icon-dark.png"
@@ -664,7 +664,7 @@ export default function MobileDeviceSimulator({
                   <div
                     className={`max-w-[92%] p-3 rounded-2xl text-xs leading-relaxed ${
                       msg.sender === "user"
-                        ? "bg-indigo-600 text-white rounded-tr-sm shadow-md"
+                        ? "bg-teal-600 text-white rounded-tr-sm shadow-md"
                         : "bg-[#121520] border border-white/10 text-slate-200 rounded-tl-sm shadow-sm space-y-2.5"
                     }`}
                   >
@@ -684,7 +684,7 @@ export default function MobileDeviceSimulator({
                     {/* If this is the welcome greeting, display quick diagnostic suggestion buttons cleanly inside the bubble */}
                     {msg.id === "init-1" && (
                       <div className="pt-2.5 mt-2 border-t border-white/10 space-y-1.5">
-                        <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
+                        <span className="text-xs font-mono text-slate-400 font-bold block">
                           Suggested Quick Diagnostics:
                         </span>
                         <div className="grid grid-cols-1 gap-1.5">
@@ -693,10 +693,10 @@ export default function MobileDeviceSimulator({
                               key={idx}
                               type="button"
                               onClick={() => handleQuickPreset(preset)}
-                              className="w-full text-left p-2 rounded-xl bg-white/[0.03] hover:bg-indigo-600/20 border border-white/[0.08] hover:border-indigo-500/40 text-[11px] text-slate-200 transition-all flex items-center justify-between group cursor-pointer"
+                              className="w-full text-left p-2 rounded-xl bg-white/[0.03] hover:bg-teal-600/20 border border-white/[0.08] hover:border-teal-500/40 text-xs text-slate-200 transition-all flex items-center justify-between group cursor-pointer"
                             >
                               <span className="truncate">{preset.label}</span>
-                              <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-indigo-400 shrink-0 ml-1" />
+                              <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-teal-400 shrink-0 ml-1" />
                             </button>
                           ))}
                         </div>
@@ -705,14 +705,14 @@ export default function MobileDeviceSimulator({
 
                     {/* AI Structured Solution Checklist inside Phone */}
                     {msg.response && (
-                      <div className="space-y-2.5 pt-2 border-t border-white/10 text-[11px]">
+                      <div className="space-y-2.5 pt-2 border-t border-white/10 text-xs">
                         
                         {/* Model & Confidence Pill */}
-                        <div className="flex items-center justify-between font-mono text-[9px]">
+                        <div className="flex items-center justify-between font-mono text-xs">
                           <span className="px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20 font-bold">
                             Model: {msg.response.model_used || selectedModel}
                           </span>
-                          <span className="text-emerald-400 font-bold">
+                          <span className="text-teal-400 font-bold">
                             ✓ {msg.response.confidence_level || "HIGH CONFIDENCE"}
                           </span>
                         </div>
@@ -720,7 +720,7 @@ export default function MobileDeviceSimulator({
                         {/* Interactive Corrective Steps Checklist */}
                         {msg.response.corrective_steps && msg.response.corrective_steps.length > 0 && (
                           <div className="space-y-1.5 pt-1">
-                            <span className="font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                            <span className="font-mono text-xs font-bold text-slate-400 block">
                               Shop Floor Checklist:
                             </span>
                             {msg.response.corrective_steps.map((step, sIdx) => {
@@ -732,21 +732,21 @@ export default function MobileDeviceSimulator({
                                   onClick={() => toggleStepCheck(stepKey)}
                                   className={`p-2 rounded-xl border transition-all flex items-start gap-2 cursor-pointer ${
                                     isChecked
-                                      ? "bg-emerald-950/30 border-emerald-500/40 text-emerald-200 line-through opacity-80"
-                                      : "bg-white/[0.03] border-white/[0.07] text-slate-200 hover:border-indigo-500/40"
+                                      ? "bg-teal-950/30 border-teal-500/40 text-teal-200 line-through opacity-80"
+                                      : "bg-white/[0.03] border-white/[0.07] text-slate-200 hover:border-teal-500/40"
                                   }`}
                                 >
                                   {isChecked ? (
-                                    <CheckSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                                    <CheckSquare className="w-3.5 h-3.5 text-teal-400 shrink-0 mt-0.5" />
                                   ) : (
                                     <Square className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                                   )}
                                   <div className="space-y-0.5">
-                                    <span className="font-medium text-[11px] leading-tight block">
+                                    <span className="font-medium text-xs leading-tight block">
                                       {step.action}
                                     </span>
                                     {step.warning && (
-                                      <span className="text-[10px] font-mono text-amber-400 block">
+                                      <span className="text-xs font-mono text-amber-400 block">
                                         ⚠ {step.warning}
                                       </span>
                                     )}
@@ -759,12 +759,12 @@ export default function MobileDeviceSimulator({
 
                         {/* OEM Manual Page Citations */}
                         {msg.response.citations && msg.response.citations.length > 0 && (
-                          <div className="p-2 rounded-xl bg-black/40 border border-white/5 space-y-1 font-mono text-[9px]">
+                          <div className="p-2 rounded-xl bg-black/40 border border-white/5 space-y-1 font-mono text-xs">
                             <span className="text-slate-400 block font-bold">
                               Verified OEM Citations:
                             </span>
                             {msg.response.citations.slice(0, 2).map((c, cIdx) => (
-                              <div key={cIdx} className="text-indigo-400 truncate">
+                              <div key={cIdx} className="text-teal-400 truncate">
                                 [{c.citation_id || `C${cIdx + 1}`}] {c.manual_name} (Pg {c.page_start})
                               </div>
                             ))}
@@ -783,14 +783,14 @@ export default function MobileDeviceSimulator({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="w-6 h-6 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0 border border-teal-500/30">
-                        <Zap className="w-3.5 h-3.5 animate-pulse" />
+                        <Zap className="w-3.5 h-3.5 " />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 leading-none">
-                          <span className="font-bold text-[11px] text-white">Diagnostic Synthesis</span>
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                          <span className="font-bold text-xs text-white">Diagnostic Synthesis</span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-teal-400 " />
                         </div>
-                        <span className="text-[9px] font-mono text-teal-400 mt-0.5 block truncate">
+                        <span className="text-xs font-mono text-teal-400 mt-0.5 block truncate">
                           Retrieving OEM Citations · Groq LPU
                         </span>
                       </div>
@@ -798,7 +798,7 @@ export default function MobileDeviceSimulator({
                     <button
                       type="button"
                       onClick={() => setShowFullTrace((prev) => !prev)}
-                      className="px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 text-[9px] font-mono text-slate-300 border border-white/10 transition-colors cursor-pointer"
+                      className="px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-300 border border-white/10 transition-colors cursor-pointer"
                     >
                       {showFullTrace ? "Hide Trace" : "Trace ▾"}
                     </button>
@@ -806,7 +806,7 @@ export default function MobileDeviceSimulator({
 
                   {/* Slim Neon Progress Bar */}
                   <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-teal-400 via-indigo-500 to-teal-400 rounded-full animate-pulse w-4/5" />
+                    <div className="h-full bg-teal-400 rounded-full w-4/5" />
                   </div>
 
                   {/* Optional expanded detail view if requested */}
@@ -825,9 +825,9 @@ export default function MobileDeviceSimulator({
 
             {/* Attached Image Indicator Bar */}
             {attachedImage && (
-              <div className="px-3 py-1.5 bg-indigo-950/60 border-t border-indigo-500/30 flex items-center justify-between text-[10px] font-mono text-indigo-300">
+              <div className="px-3 py-1.5 bg-teal-950/60 border-t border-teal-500/30 flex items-center justify-between text-xs font-mono text-teal-300">
                 <span className="flex items-center gap-1.5 truncate">
-                  <Camera className="w-3 h-3 text-indigo-400 shrink-0" />
+                  <Camera className="w-3 h-3 text-teal-400 shrink-0" />
                   <span>Alarm Panel Photo Attached</span>
                 </span>
                 <button
@@ -853,7 +853,7 @@ export default function MobileDeviceSimulator({
                 onClick={handleCameraIconClick}
                 className={`p-2 rounded-xl border transition-all shrink-0 cursor-pointer ${
                   isCameraOpen || attachedImage
-                    ? "bg-indigo-600 text-white border-indigo-400 shadow-sm"
+                    ? "bg-teal-600 text-white border-teal-400 shadow-sm"
                     : "bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-slate-400 hover:text-white"
                 }`}
                 title="Camera Optical Scanner & Alarms"
@@ -866,13 +866,13 @@ export default function MobileDeviceSimulator({
                 value={inputQuery}
                 onChange={(e) => setInputQuery(e.target.value)}
                 placeholder="Ask fault, alarm code, procedure..."
-                className="flex-1 px-3 py-2 text-[11px] rounded-xl bg-white/[0.05] border border-white/10 text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 transition-all font-mono"
+                className="flex-1 px-3 py-2 text-xs rounded-xl bg-white/[0.05] border border-white/10 text-white placeholder:text-slate-500 outline-none focus:border-teal-500 transition-all font-mono"
               />
 
               <button
                 type="submit"
                 disabled={isLoading || !inputQuery.trim()}
-                className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white transition-all shrink-0 cursor-pointer shadow-md"
+                className="p-2 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-40 text-white transition-all shrink-0 cursor-pointer shadow-md"
               >
                 {isLoading ? <Spinner size="sm" /> : <Send className="w-3.5 h-3.5" />}
               </button>
@@ -886,7 +886,7 @@ export default function MobileDeviceSimulator({
 
             {/* ── Permission Denied Toast ── */}
             {permissionDeniedToast && (
-              <div className="absolute top-14 left-3 right-3 z-50 p-2.5 rounded-2xl bg-red-950/95 border border-red-500/40 text-red-200 text-[10px] font-mono shadow-2xl backdrop-blur-md flex items-start gap-2 animate-fade-in">
+              <div className="absolute top-14 left-3 right-3 z-50 p-2.5 rounded-2xl bg-red-950/95 border border-red-500/40 text-red-200 text-xs font-mono shadow-2xl flex items-start gap-2 animate-fade-in">
                 <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                 <div className="flex-1 leading-snug">
                   <span className="font-bold text-red-300 block">Access Denied</span>
@@ -904,10 +904,10 @@ export default function MobileDeviceSimulator({
 
             {/* ── Permission Request Modal (iPhone & Zebra Skins) ── */}
             {showPermissionDialog && (
-              <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-5 animate-fade-in">
+              <div className="absolute inset-0 z-50 bg-black/80 flex items-center justify-center p-5 animate-fade-in">
                 {deviceSkin === "iphone" ? (
                   /* Authentic iOS Camera Permission Alert */
-                  <div className="w-full max-w-[290px] rounded-[26px] bg-[#1a1e29]/95 border border-white/20 text-center shadow-[0_20px_60px_rgba(0,0,0,0.8)] p-5 space-y-4 backdrop-blur-2xl">
+                  <div className="w-full max-w-[290px] rounded-[26px] bg-[#1a1e29]/95 border border-white/20 text-center p-5 space-y-4 ">
                     <div className="w-12 h-12 mx-auto rounded-2xl bg-[#10131d] border border-white/15 flex items-center justify-center text-white shadow-lg p-2.5">
                       <Image
                         src="/brand-icon-dark.png"
@@ -921,7 +921,7 @@ export default function MobileDeviceSimulator({
                       <h3 className="text-sm font-bold text-white tracking-tight leading-snug">
                         “MEND-X Field” Would Like to Access the Camera
                       </h3>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-normal">
+                      <p className="text-xs text-slate-300 leading-relaxed font-normal">
                         Scan machine alarm panels, error codes, and component nameplates to retrieve grounded OEM manual citations.
                       </p>
                     </div>
@@ -936,7 +936,7 @@ export default function MobileDeviceSimulator({
                       <button
                         type="button"
                         onClick={() => handleGrantPermission("app")}
-                        className="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-md cursor-pointer"
+                        className="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold transition-all shadow-md cursor-pointer"
                       >
                         Allow
                       </button>
@@ -944,8 +944,8 @@ export default function MobileDeviceSimulator({
                   </div>
                 ) : (
                   /* Rugged Zebra Android Enterprise Permission Card */
-                  <div className="w-full max-w-[310px] rounded-2xl bg-[#12151f] border-2 border-amber-500/60 shadow-[0_0_35px_rgba(234,179,8,0.25)] p-4 space-y-3.5">
-                    <div className="flex items-center gap-2 text-amber-400 font-mono text-[10px] uppercase font-bold tracking-wider">
+                  <div className="w-full max-w-[310px] rounded-2xl bg-[#12151f] border-2 border-amber-500/60 p-4 space-y-3.5">
+                    <div className="flex items-center gap-2 text-amber-400 font-mono text-xs font-bold ">
                       <ShieldCheck className="w-4 h-4 text-amber-400" />
                       <span>Zebra TC58 Enterprise Security</span>
                     </div>
@@ -954,11 +954,11 @@ export default function MobileDeviceSimulator({
                         <Camera className="w-4 h-4 text-amber-400 shrink-0" />
                         Allow MEND-X Field to take pictures and record video?
                       </h3>
-                      <p className="text-[10px] font-mono text-slate-400">
+                      <p className="text-xs font-mono text-slate-400">
                         Required for optical barcode decoding and OEM manual OCR extraction.
                       </p>
                     </div>
-                    <div className="space-y-1.5 pt-1 text-[11px] font-mono">
+                    <div className="space-y-1.5 pt-1 text-xs font-mono">
                       <button
                         type="button"
                         onClick={() => handleGrantPermission("app")}
@@ -992,10 +992,10 @@ export default function MobileDeviceSimulator({
               <div className="absolute inset-0 z-40 bg-black flex flex-col justify-between overflow-hidden animate-fade-in select-none">
                 
                 {/* 1. Viewfinder Top HUD */}
-                <div className="px-4 py-3 bg-gradient-to-b from-black/85 via-black/50 to-transparent flex items-center justify-between z-30 shrink-0">
+                <div className="px-4 py-3 bg-gradient-to-b flex items-center justify-between z-30 shrink-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-mono text-[9px] font-bold tracking-wider uppercase">
+                    <span className="w-2 h-2 rounded-full bg-teal-400 " />
+                    <span className="px-2 py-0.5 rounded-full bg-teal-950/80 border border-teal-500/40 text-teal-300 font-mono text-xs font-bold ">
                       {cameraError ? "OPTICAL SIMULATOR" : "LIVE 1080P FEED"}
                     </span>
                   </div>
@@ -1007,7 +1007,7 @@ export default function MobileDeviceSimulator({
                       onClick={handleToggleTorch}
                       className={`p-1.5 rounded-full border transition-all cursor-pointer ${
                         torchActive
-                          ? "bg-amber-400 text-black border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.6)]"
+                          ? "bg-amber-400 text-black border-amber-300 "
                           : "bg-black/50 text-white border-white/20 hover:bg-white/15"
                       }`}
                       title="Toggle Torch Spotlight"
@@ -1063,18 +1063,18 @@ export default function MobileDeviceSimulator({
                       />
                       
                       {/* Simulated Machine Telemetry Tag */}
-                      <div className="relative z-10 w-full max-w-[270px] p-3 rounded-2xl bg-black/80 border border-emerald-500/40 space-y-2 backdrop-blur-md text-center shadow-2xl">
-                        <div className="flex items-center justify-center gap-1.5 text-emerald-400 font-mono text-[10px] font-bold">
+                      <div className="relative z-10 w-full max-w-[270px] p-3 rounded-2xl bg-black/80 border border-teal-500/40 space-y-2 text-center shadow-2xl">
+                        <div className="flex items-center justify-center gap-1.5 text-teal-400 font-mono text-xs font-bold">
                           <Crosshair className="w-4 h-4 animate-spin" style={{ animationDuration: "10s" }} />
                           <span>OPTICAL HUD ACTIVE</span>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-red-950/40 border border-red-500/30 font-mono text-left text-[10px] space-y-1">
+                        <div className="p-2.5 rounded-xl bg-red-950/40 border border-red-500/30 font-mono text-left text-xs space-y-1">
                           <div className="text-red-400 font-bold flex items-center justify-between">
                             <span>HAAS VF-4 ALARM 102</span>
-                            <span className="text-[8px] bg-red-500/20 px-1 py-0.5 rounded text-red-300">98.4°C</span>
+                            <span className="text-xs bg-red-500/20 px-1 py-0.5 rounded text-red-300">98.4°C</span>
                           </div>
-                          <div className="text-slate-300 text-[9px]">SPINDLE MOTOR OVERHEAT DETECTED</div>
-                          <div className="text-emerald-400 text-[8px] font-semibold">TARGET LOCK: OEM CITATION READY</div>
+                          <div className="text-slate-300 text-xs">SPINDLE MOTOR OVERHEAT DETECTED</div>
+                          <div className="text-teal-400 text-xs font-semibold">TARGET LOCK: OEM CITATION READY</div>
                         </div>
                       </div>
                     </div>
@@ -1088,22 +1088,22 @@ export default function MobileDeviceSimulator({
                   {/* Industrial Reticle Brackets (Targeting Box) */}
                   <div className="relative w-64 h-64 border border-white/10 rounded-2xl pointer-events-none flex items-center justify-center">
                     {/* Corner Accent Brackets */}
-                    <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-emerald-400 rounded-tl-lg" />
-                    <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-emerald-400 rounded-tr-lg" />
-                    <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-emerald-400 rounded-bl-lg" />
-                    <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-emerald-400 rounded-br-lg" />
+                    <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-teal-400 rounded-tl-lg" />
+                    <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-teal-400 rounded-tr-lg" />
+                    <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-teal-400 rounded-bl-lg" />
+                    <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-teal-400 rounded-br-lg" />
 
                     {/* Laser Scan Sweep Line */}
                     <div
-                      className="absolute left-2 right-2 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399]"
+                      className="absolute left-2 right-2 h-[2px] bg-gradient-to-r "
                       style={{ animation: "laserSweep 2.2s ease-in-out infinite" }}
                     />
 
                     {/* Central Crosshair */}
-                    <Crosshair className="w-8 h-8 text-emerald-400/50 animate-pulse" />
+                    <Crosshair className="w-8 h-8 text-teal-400/50 " />
 
                     {/* Telemetry Guide Label */}
-                    <span className="absolute -bottom-6 font-mono text-[9px] text-emerald-300/90 font-bold tracking-wider text-center uppercase drop-shadow-md">
+                    <span className="absolute -bottom-6 font-mono text-xs text-teal-300/90 font-bold text-center drop-shadow-md">
                       Align Alarm Panel or Barcode
                     </span>
                   </div>
@@ -1115,14 +1115,14 @@ export default function MobileDeviceSimulator({
                 </div>
 
                 {/* 3. Viewfinder Bottom Shutter Deck */}
-                <div className="px-4 py-4 bg-gradient-to-t from-black/95 via-black/80 to-transparent flex flex-col items-center gap-3 z-30 shrink-0">
+                <div className="px-4 py-4 bg-gradient-to-t flex flex-col items-center gap-3 z-30 shrink-0">
                   
                   <div className="flex items-center justify-between w-full max-w-[280px]">
                     {/* Sample Haas Alarm 1-Tap Snapshot */}
                     <button
                       type="button"
                       onClick={() => handleCapturePhoto(true)}
-                      className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-mono text-slate-200 transition-all cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-mono text-slate-200 transition-all cursor-pointer"
                       title="Attach Haas VF-4 Alarm 102 sample capture"
                     >
                       ⚡ Haas 102
@@ -1133,7 +1133,7 @@ export default function MobileDeviceSimulator({
                       type="button"
                       onClick={() => handleCapturePhoto(false)}
                       disabled={isCapturing}
-                      className="w-16 h-16 rounded-full border-4 border-white p-1 flex items-center justify-center active:scale-90 transition-transform cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.45)] group"
+                      className="w-16 h-16 rounded-full border-4 border-white p-1 flex items-center justify-center transition-transform cursor-pointer group"
                       title="Capture Photo"
                     >
                       <div className="w-full h-full rounded-full bg-white group-hover:bg-slate-200 transition-colors" />
@@ -1143,13 +1143,13 @@ export default function MobileDeviceSimulator({
                     <button
                       type="button"
                       onClick={handleCloseCamera}
-                      className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-mono text-slate-200 transition-all cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-mono text-slate-200 transition-all cursor-pointer"
                     >
                       Cancel
                     </button>
                   </div>
 
-                  <span className="text-[9px] font-mono text-slate-400">
+                  <span className="text-xs font-mono text-slate-400">
                     Tap white shutter disc to capture & attach
                   </span>
                 </div>
@@ -1175,11 +1175,11 @@ export default function MobileDeviceSimulator({
 
               return (
                 <div
-                  className="absolute inset-0 bg-black/75 backdrop-blur-sm z-50 flex flex-col justify-end animate-fade-in"
+                  className="absolute inset-0 bg-black/75 z-50 flex flex-col justify-end animate-fade-in"
                   onClick={() => setShowManualsSheet(false)}
                 >
                   <div
-                    className="bg-[#11141e] border-t border-white/15 rounded-t-3xl max-h-[82%] flex flex-col shadow-2xl animate-slide-up"
+                    className="bg-[#11141e] border-t border-white/15 rounded-t-3xl max-h-[82%] flex flex-col shadow-2xl "
                     onClick={(e) => e.stopPropagation()}
                   >
                     {/* Header */}
@@ -1196,7 +1196,7 @@ export default function MobileDeviceSimulator({
                         </div>
                         <div>
                           <h4 className="font-bold text-xs text-white">Grounded OEM Manuals</h4>
-                          <span className="text-[10px] font-mono text-slate-400">
+                          <span className="text-xs font-mono text-slate-400">
                             Knowledge base for {activeMachine?.name || "Active Equipment"}
                           </span>
                         </div>
@@ -1215,13 +1215,13 @@ export default function MobileDeviceSimulator({
                       {isLoadingManuals ? (
                         <div className="py-8 flex flex-col items-center justify-center gap-2 text-slate-400">
                           <Spinner size="sm" />
-                          <span className="text-[10px] font-mono">Querying indexed vector manuals...</span>
+                          <span className="text-xs font-mono">Querying indexed vector manuals...</span>
                         </div>
                       ) : matchedManuals.length === 0 ? (
                         <div className="py-8 px-4 text-center space-y-2">
                           <AlertTriangle className="w-7 h-7 text-amber-400 mx-auto" />
                           <p className="font-bold text-xs text-slate-200">No Specific Manuals Linked</p>
-                          <p className="text-[10px] text-slate-400 max-w-xs mx-auto leading-relaxed">
+                          <p className="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
                             No dedicated OEM PDF is linked to this specific unit. General factory RAG indices will be referenced during troubleshooting.
                           </p>
                         </div>
@@ -1247,21 +1247,21 @@ export default function MobileDeviceSimulator({
                                     >
                                       {man.title}
                                     </h5>
-                                    <span className="text-[9px] font-mono text-slate-400 block mt-0.5 truncate">
+                                    <span className="text-xs font-mono text-slate-400 block mt-0.5 truncate">
                                       {man.original_filename}
                                     </span>
                                   </div>
                                 </div>
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+                                <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-teal-500/15 text-teal-400 border border-teal-500/30 shrink-0">
                                   {man.processing_status === "completed" ? "Active Grounding" : man.processing_status}
                                 </span>
                               </div>
 
-                              <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/5 text-[9px] font-mono text-slate-400">
+                              <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/5 text-xs font-mono text-slate-400">
                                 <span className="px-1.5 py-0.5 rounded bg-white/5 text-slate-300">
                                   📄 {man.page_count ?? "N/A"} Pages
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                <span className="px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-300 border border-teal-500/20">
                                   🧩 {man.chunk_count ?? 0} Vector Chunks
                                 </span>
                                 <span className="px-1.5 py-0.5 rounded bg-white/5 text-slate-300">
@@ -1275,12 +1275,12 @@ export default function MobileDeviceSimulator({
                     </div>
 
                     {/* Footer */}
-                    <div className="p-3 bg-[#0d0f17] border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <div className="p-3 bg-[#0d0f17] border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
                       <span>Vector Space: 768-dim Local</span>
                       <button
                         type="button"
                         onClick={() => setShowManualsSheet(false)}
-                        className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-colors cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-colors cursor-pointer"
                       >
                         Done
                       </button>
@@ -1293,17 +1293,17 @@ export default function MobileDeviceSimulator({
             {/* ── Slide-up Equipment Switcher Sheet ── */}
             {showMachineSheet && (
               <div
-                className="absolute inset-0 bg-black/75 backdrop-blur-sm z-50 flex flex-col justify-end animate-fade-in"
+                className="absolute inset-0 bg-black/75 z-50 flex flex-col justify-end animate-fade-in"
                 onClick={() => setShowMachineSheet(false)}
               >
                 <div
-                  className="bg-[#11141e] border-t border-white/15 rounded-t-3xl max-h-[82%] flex flex-col shadow-2xl animate-slide-up"
+                  className="bg-[#11141e] border-t border-white/15 rounded-t-3xl max-h-[82%] flex flex-col shadow-2xl "
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Header */}
                   <div className="p-4 border-b border-white/10 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl p-1.5 bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl p-1.5 bg-teal-500/10 border border-teal-500/30 flex items-center justify-center shrink-0">
                         <Image
                           src="/brand-icon-dark.png"
                           alt="MEND-X"
@@ -1314,7 +1314,7 @@ export default function MobileDeviceSimulator({
                       </div>
                       <div>
                         <h4 className="font-bold text-xs text-white">Select Industrial Equipment</h4>
-                        <span className="text-[10px] font-mono text-slate-400">
+                        <span className="text-xs font-mono text-slate-400">
                           Switch target machine for diagnostic queries & manual RAG
                         </span>
                       </div>
@@ -1336,7 +1336,7 @@ export default function MobileDeviceSimulator({
                         value={machineSearchQuery}
                         onChange={(e) => setMachineSearchQuery(e.target.value)}
                         placeholder="Search equipment, model, manufacturer..."
-                        className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder:text-slate-500 outline-none focus:border-indigo-500"
+                        className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder:text-slate-500 outline-none focus:border-teal-500"
                       />
                       <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     </div>
@@ -1354,7 +1354,7 @@ export default function MobileDeviceSimulator({
                       }}
                       className={`w-full p-2.5 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                         !selectedMachineId
-                          ? "bg-indigo-600/20 border-indigo-500 text-white"
+                          ? "bg-teal-600/20 border-teal-500 text-white"
                           : "bg-white/[0.02] border-white/10 hover:bg-white/[0.05] text-slate-300"
                       }`}
                     >
@@ -1362,10 +1362,10 @@ export default function MobileDeviceSimulator({
                         <ManufacturerLogo name="Global" manufacturer="Global" size="xs" />
                         <div>
                           <div className="font-bold text-xs text-white">All Fleet / Global Fleet</div>
-                          <span className="text-[9px] font-mono text-slate-400">Cross-equipment factory queries</span>
+                          <span className="text-xs font-mono text-slate-400">Cross-equipment factory queries</span>
                         </div>
                       </div>
-                      {!selectedMachineId && <Check className="w-4 h-4 text-indigo-400" />}
+                      {!selectedMachineId && <Check className="w-4 h-4 text-teal-400" />}
                     </button>
 
                     {availableMachines
@@ -1389,7 +1389,7 @@ export default function MobileDeviceSimulator({
                             }}
                             className={`w-full p-2.5 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                               isSelected
-                                ? "bg-indigo-600/20 border-indigo-500 text-white"
+                                ? "bg-teal-600/20 border-teal-500 text-white"
                                 : "bg-white/[0.02] border-white/10 hover:bg-white/[0.05] text-slate-300"
                             }`}
                           >
@@ -1399,7 +1399,7 @@ export default function MobileDeviceSimulator({
                                 <div className="font-bold text-xs text-white truncate" title={m.name}>
                                   {m.name}
                                 </div>
-                                <div className="flex items-center gap-2 text-[9px] font-mono text-slate-400 mt-0.5">
+                                <div className="flex items-center gap-2 text-xs font-mono text-slate-400 mt-0.5">
                                   {m.model && <span className="text-slate-300 font-semibold">{m.model}</span>}
                                   {m.manufacturer && <span>• {m.manufacturer}</span>}
                                   <span className="text-teal-400">
@@ -1408,7 +1408,7 @@ export default function MobileDeviceSimulator({
                                 </div>
                               </div>
                             </div>
-                            {isSelected && <Check className="w-4 h-4 text-indigo-400 shrink-0 ml-2" />}
+                            {isSelected && <Check className="w-4 h-4 text-teal-400 shrink-0 ml-2" />}
                           </button>
                         );
                       })}

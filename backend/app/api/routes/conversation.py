@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import json
 from uuid import UUID
 
@@ -119,6 +120,21 @@ async def get_messages(
     }}
 
 
+@asynccontextmanager
+async def _scoped_session(db: AsyncSession):
+    """
+    Use a fresh AsyncSessionLocal in production (releasing DB pool connections during long
+    LLM/APEX calls), while honoring injected mock sessions in unit tests.
+    """
+    if isinstance(db, AsyncSession):
+        from app.db.session import AsyncSessionLocal
+
+        async with AsyncSessionLocal() as fresh_session:
+            yield fresh_session
+    else:
+        yield db
+
+
 @router.post("/conversations/{conversation_id}/messages", response_model=dict)
 async def send_message(
     conversation_id: UUID,
@@ -127,8 +143,6 @@ async def send_message(
     current_user: User = Depends(get_current_user),
 ):
     """Send a message in a conversation (multi-turn RAG)."""
-    from app.db.session import AsyncSessionLocal
-
     conv = await _get_conv(db, conversation_id, current_user.id)
     history = await _fetch_history(db, conversation_id, limit=6)
     if not conv.title:
@@ -141,9 +155,8 @@ async def send_message(
     # The LLM call can take 20-60s, during which asyncpg would drop idle connections.
     await db.commit()
 
-    # ── Run the RAG pipeline (long-running LLM call) ───────────────────────────
-    # Use a fresh session so the connection pool isn't exhausted.
-    async with AsyncSessionLocal() as rag_db:
+    # ── Run the RAG pipeline (long-running LLM / APEX call) ────────────────────
+    async with _scoped_session(db) as rag_db:
         rag = await RAGPipeline(rag_db).query(
             query=request.query,
             machine_id=machine_id,
@@ -155,15 +168,18 @@ async def send_message(
         )
 
     # ── Persist assistant message with another fresh session ───────────────────
-    async with AsyncSessionLocal() as save_db:
+    async with _scoped_session(db) as save_db:
         if machine_id and not conv.machine_id:
-            result = await save_db.execute(
-                select(Conversation).where(Conversation.id == conversation_id)
-            )
-            fresh_conv = result.scalar_one_or_none()
-            if fresh_conv:
-                fresh_conv.machine_id = machine_id
-                await save_db.flush()
+            if isinstance(save_db, AsyncSession):
+                result = await save_db.execute(
+                    select(Conversation).where(Conversation.id == conversation_id)
+                )
+                fresh_conv = result.scalar_one_or_none()
+                if fresh_conv:
+                    fresh_conv.machine_id = machine_id
+                    await save_db.flush()
+            else:
+                conv.machine_id = machine_id
         asst = _persist_assistant(save_db, conversation_id, rag)
         save_db.add(asst)
         await save_db.commit()

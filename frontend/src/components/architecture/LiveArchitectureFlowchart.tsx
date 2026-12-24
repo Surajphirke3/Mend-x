@@ -200,7 +200,7 @@ const SCENARIOS: Scenario[] = [
     id: "scenario_spindle_error",
     title: "1. Spindle Alarm E-402 (Direct Error Code)",
     badge: "Standard Fast Path",
-    badgeColor: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    badgeColor: "bg-teal-500/10 text-teal-500 border-teal-500/20",
     query: "Spindle overload alarm E-402 on Haas VF-2 CNC",
     description: "Direct error code lookup. High retrieval confidence (0.89), passes disambiguation, routes to APEX for verified 3-step repair.",
     expectedRoute: [
@@ -252,7 +252,7 @@ const SCENARIOS: Scenario[] = [
     id: "scenario_refusal",
     title: "3. Off-Manual / Unverified Query (Refusal Circuit)",
     badge: "Zero-Hallucination Circuit",
-    badgeColor: "bg-rose-500/10 text-rose-500 border-rose-500/20",
+    badgeColor: "bg-red-500/10 text-red-500 border-red-500/20",
     query: "Can I substitute cooking oil for hydraulic fluid ISO 68?",
     description: "Out-of-scope query has evidence score 0.18 (< 0.72 cutoff). Evidence Validator activates the Refusal Circuit to prevent hallucination.",
     expectedRoute: [
@@ -276,7 +276,7 @@ const SCENARIOS: Scenario[] = [
     id: "scenario_apex_root_cause",
     title: "4. Multi-Axis Thermal Drift (Deep Root Cause)",
     badge: "Deep Reasoning Synthesis",
-    badgeColor: "bg-violet-500/10 text-violet-500 border-violet-500/20",
+    badgeColor: "bg-teal-500/10 text-teal-500 border-teal-500/20",
     query: "Simultaneous thermal elongation on X/Y ball screws with hydraulic back-pressure spike",
     description: "High-complexity diagnostic inquiry across multiple sub-assemblies. Routed directly to Apex 4B Trained for cross-chapter causal graph generation.",
     expectedRoute: [
@@ -397,24 +397,22 @@ export default function LiveArchitectureFlowchart() {
   };
 
   return (
-    <div className="w-full bg-[var(--bg-surface)]/90 backdrop-blur-2xl rounded-3xl border border-[var(--border)] shadow-2xl p-4 sm:p-8 relative overflow-hidden">
+    <div className="w-full bg-[var(--bg-surface)]/90 rounded-3xl border border-[var(--border)] shadow-2xl p-4 sm:p-8 relative overflow-hidden">
       {/* Background Subtle Gradient Accents */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* ── Header & Mode Controls ── */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[var(--border)]">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-teal-400 shadow-[0_0_8px_#14b8a6] animate-pulse" />
-            <span className="font-mono text-xs font-bold text-teal-600 dark:text-teal-400 tracking-wider uppercase">
+            <span className="w-2.5 h-2.5 rounded-full bg-teal-400 " />
+            <span className="font-mono text-xs font-bold text-teal-600 dark:text-teal-400 ">
               Live Architecture Flowchart &amp; Execution Simulator
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
               Interactive v1.2
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
             Integrated System Topology &amp; Live Packet Trace
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1 max-w-2xl">
@@ -429,7 +427,7 @@ export default function LiveArchitectureFlowchart() {
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm ${
               isPlaying
                 ? "bg-amber-500 text-slate-950 hover:bg-amber-400"
-                : "bg-indigo-600 hover:bg-indigo-500 text-white"
+                : "bg-teal-600 hover:bg-teal-500 text-white"
             }`}
           >
             {isPlaying ? (
@@ -478,9 +476,9 @@ export default function LiveArchitectureFlowchart() {
               <button
                 key={spd}
                 onClick={() => setSpeedMultiplier(spd)}
-                className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors ${
+                className={`px-2 py-1 rounded-lg text-xs font-mono font-bold transition-colors ${
                   speedMultiplier === spd
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-teal-600 text-white"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -501,22 +499,22 @@ export default function LiveArchitectureFlowchart() {
               onClick={() => handleSelectScenario(idx)}
               className={`p-3.5 rounded-2xl text-left border transition-all relative ${
                 isSelected
-                  ? "bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-500/50 shadow-md ring-1 ring-indigo-500/30"
+                  ? "bg-teal-50/50 dark:bg-teal-950/20 border-teal-500/50 shadow-md ring-1 ring-teal-500/30"
                   : "bg-[var(--bg-base)]/50 border-[var(--border)] hover:border-slate-400 dark:hover:border-slate-600 hover:bg-[var(--bg-base)]"
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border font-bold ${scenario.badgeColor}`}>
+                <span className={`text-xs font-mono px-2 py-0.5 rounded-full border font-bold ${scenario.badgeColor}`}>
                   {scenario.badge}
                 </span>
                 {isSelected && (
-                  <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+                  <span className="w-2 h-2 rounded-full bg-teal-500 " />
                 )}
               </div>
               <h4 className="font-bold text-xs text-[var(--text-primary)] line-clamp-1 mb-1">
                 {scenario.title}
               </h4>
-              <p className="text-[11px] font-mono text-[var(--text-muted)] truncate">
+              <p className="text-xs font-mono text-[var(--text-muted)] truncate">
                 &ldquo;{scenario.query}&rdquo;
               </p>
             </button>
@@ -526,7 +524,7 @@ export default function LiveArchitectureFlowchart() {
 
       {/* ── Custom Query Input for Live Testing ── */}
       <div className="mt-4 p-3 rounded-2xl bg-[var(--bg-base)]/60 border border-[var(--border)] flex flex-col sm:flex-row items-center gap-3">
-        <div className="flex items-center gap-2 text-xs font-mono text-indigo-600 dark:text-indigo-400 font-bold shrink-0 px-2">
+        <div className="flex items-center gap-2 text-xs font-mono text-teal-600 dark:text-teal-400 font-bold shrink-0 px-2">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
@@ -537,7 +535,7 @@ export default function LiveArchitectureFlowchart() {
           value={customPrompt}
           onChange={(e) => setCustomPrompt(e.target.value)}
           placeholder="e.g. Spindle hydraulic pressure low on Haas VF-2, or test refusal with out-of-scope query..."
-          className="flex-1 w-full bg-[var(--bg-surface)] border border-[var(--border)] px-3.5 py-2 rounded-xl text-xs text-[var(--text-primary)] focus:outline-none focus:border-indigo-500 font-mono"
+          className="flex-1 w-full bg-[var(--bg-surface)] border border-[var(--border)] px-3.5 py-2 rounded-xl text-xs text-[var(--text-primary)] focus:outline-none focus:border-teal-500 font-mono"
         />
         <button
           onClick={() => {
@@ -571,7 +569,7 @@ export default function LiveArchitectureFlowchart() {
       <div className="mt-6 px-4 py-3 rounded-2xl bg-[var(--bg-base)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono text-[var(--text-muted)] uppercase">Active Query:</span>
+            <span className="text-xs font-mono text-[var(--text-muted)] ">Active Query:</span>
             <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-surface)] px-2.5 py-1 rounded-lg border border-[var(--border)]">
               {currentScenario.query}
             </span>
@@ -581,7 +579,7 @@ export default function LiveArchitectureFlowchart() {
         <div className="flex items-center gap-6 font-mono text-xs">
           <div className="flex items-center gap-1.5">
             <span className="text-[var(--text-muted)]">Stage:</span>
-            <span className="font-bold text-indigo-500">
+            <span className="font-bold text-teal-500">
               {activeStepIndex === -1
                 ? "Ready to Execute"
                 : `${activeStepIndex + 1} / ${currentScenario.expectedRoute.length} (${ARCHITECTURE_NODES[currentScenario.expectedRoute[activeStepIndex]]?.name || "Processing"})`}
@@ -595,14 +593,14 @@ export default function LiveArchitectureFlowchart() {
 
           <div className="flex items-center gap-1.5">
             <span className="text-[var(--text-muted)]">Evidence:</span>
-            <span className={`font-bold ${currentScenario.metrics.evidenceScore >= 0.72 ? "text-emerald-500" : "text-rose-500"}`}>
+            <span className={`font-bold ${currentScenario.metrics.evidenceScore >= 0.72 ? "text-teal-500" : "text-red-500"}`}>
               {currentScenario.metrics.evidenceScore}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5">
             <span className="text-[var(--text-muted)]">Route:</span>
-            <span className="font-bold text-violet-500">{currentScenario.metrics.model}</span>
+            <span className="font-bold text-teal-500">{currentScenario.metrics.model}</span>
           </div>
         </div>
       </div>
@@ -612,22 +610,22 @@ export default function LiveArchitectureFlowchart() {
         {/* Flowchart Visual Board (7 Cols) */}
         <div className="xl:col-span-7 space-y-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="font-mono text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
+            <span className="font-mono text-xs font-bold text-[var(--text-muted)] ">
               Step-by-Step Architecture Pipeline
             </span>
-            <span className="text-[11px] text-[var(--text-muted)]">
+            <span className="text-xs text-[var(--text-muted)]">
               Click any node to inspect source code &amp; payload
             </span>
           </div>
 
           {/* Tier 1: Ingestion & API Gateway */}
           <div className="relative pl-6 border-l-2 border-slate-200 dark:border-white/10 space-y-3">
-            <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-cyan-500 border-4 border-[var(--bg-surface)]" />
+            <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-teal-500 border-4 border-[var(--bg-surface)]" />
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-cyan-600 dark:text-cyan-400">
+              <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
                 Tier 1 · Client &amp; Ingestion
               </span>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">&lt; 8ms</span>
+              <span className="text-xs font-mono text-[var(--text-muted)]">&lt; 8ms</span>
             </div>
 
             <div className="grid grid-cols-1 gap-3">
@@ -642,12 +640,12 @@ export default function LiveArchitectureFlowchart() {
 
           {/* Tier 2: Classification & Dense Embedding */}
           <div className="relative pl-6 border-l-2 border-slate-200 dark:border-white/10 space-y-3 pt-2">
-            <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-blue-500 border-4 border-[var(--bg-surface)]" />
+            <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-teal-500 border-4 border-[var(--bg-surface)]" />
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-blue-600 dark:text-blue-400">
+              <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
                 Tier 2 · Query Classification &amp; 1536-dim Embedding
               </span>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">~30ms</span>
+              <span className="text-xs font-mono text-[var(--text-muted)]">~30ms</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -668,12 +666,12 @@ export default function LiveArchitectureFlowchart() {
 
           {/* Tier 3: Hybrid Retrieval & Cross-Encoder */}
           <div className="relative pl-6 border-l-2 border-slate-200 dark:border-white/10 space-y-3 pt-2">
-            <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-purple-500 border-4 border-[var(--bg-surface)]" />
+            <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-teal-500 border-4 border-[var(--bg-surface)]" />
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-purple-600 dark:text-purple-400">
+              <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
                 Tier 3 · Hybrid Retrieval (pgvector HNSW + BM25) &amp; Reranking
               </span>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">40–80ms</span>
+              <span className="text-xs font-mono text-[var(--text-muted)]">40–80ms</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -696,10 +694,10 @@ export default function LiveArchitectureFlowchart() {
           <div className="relative pl-6 border-l-2 border-slate-200 dark:border-white/10 space-y-3 pt-2">
             <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-amber-500 border-4 border-[var(--bg-surface)]" />
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-amber-600 dark:text-amber-400">
+              <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
                 Tier 4 · Zero-Hallucination Guardrails &amp; Cutoff Filter
               </span>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">&lt; 5ms</span>
+              <span className="text-xs font-mono text-[var(--text-muted)]">&lt; 5ms</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -720,12 +718,12 @@ export default function LiveArchitectureFlowchart() {
 
           {/* Tier 5: Model dispatcher (Apex) */}
           <div className="relative pl-6 border-l-2 border-slate-200 dark:border-white/10 space-y-3 pt-2">
-            <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-indigo-500 border-4 border-[var(--bg-surface)]" />
+            <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-teal-500 border-4 border-[var(--bg-surface)]" />
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">
+              <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
                 Tier 5 · Apex Model
               </span>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">Apex 4B 2–4s</span>
+              <span className="text-xs font-mono text-[var(--text-muted)]">Apex 4B 2–4s</span>
             </div>
 
             <FlowNodeCard
@@ -750,10 +748,10 @@ export default function LiveArchitectureFlowchart() {
           <div className="relative pl-6 space-y-3 pt-2">
             <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-teal-500 border-4 border-[var(--bg-surface)]" />
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-teal-600 dark:text-teal-400">
+              <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
                 Tier 6 · Citation Hydration &amp; Sub-second SSE Delivery
               </span>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">&lt; 10ms</span>
+              <span className="text-xs font-mono text-[var(--text-muted)]">&lt; 10ms</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -784,7 +782,7 @@ export default function LiveArchitectureFlowchart() {
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: selectedNode.statusColor }}
                   />
-                  <span className="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">
+                  <span className="font-mono text-xs font-bold text-[var(--text-muted)] ">
                     {selectedNode.subsystem}
                   </span>
                 </div>
@@ -802,14 +800,14 @@ export default function LiveArchitectureFlowchart() {
               {selectedNode.description}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
               <span className="text-[var(--text-muted)]">Engine:</span>
-              <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-500/20">
+              <span className="px-2 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 font-bold border border-teal-500/20">
                 {selectedNode.tech}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--text-muted)] truncate">
+            <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)] truncate">
               <span>Source:</span>
               <span className="text-[var(--text-secondary)] font-semibold underline truncate">
                 {selectedNode.fileSource}
@@ -823,7 +821,7 @@ export default function LiveArchitectureFlowchart() {
                   onClick={() => setActiveTab("code")}
                   className={`flex-1 py-1.5 text-xs font-mono font-bold rounded-lg transition-colors ${
                     activeTab === "code"
-                      ? "bg-indigo-600 text-white shadow-sm"
+                      ? "bg-teal-600 text-white shadow-sm"
                       : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -833,7 +831,7 @@ export default function LiveArchitectureFlowchart() {
                   onClick={() => setActiveTab("contracts")}
                   className={`flex-1 py-1.5 text-xs font-mono font-bold rounded-lg transition-colors ${
                     activeTab === "contracts"
-                      ? "bg-indigo-600 text-white shadow-sm"
+                      ? "bg-teal-600 text-white shadow-sm"
                       : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -843,7 +841,7 @@ export default function LiveArchitectureFlowchart() {
                   onClick={() => setActiveTab("telemetry")}
                   className={`flex-1 py-1.5 text-xs font-mono font-bold rounded-lg transition-colors ${
                     activeTab === "telemetry"
-                      ? "bg-indigo-600 text-white shadow-sm"
+                      ? "bg-teal-600 text-white shadow-sm"
                       : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -854,7 +852,7 @@ export default function LiveArchitectureFlowchart() {
               {/* Tab 1: Source Code */}
               {activeTab === "code" && (
                 <div className="mt-3 relative">
-                  <pre className="p-3.5 rounded-xl bg-slate-950 text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto border border-white/10 max-h-72">
+                  <pre className="p-3.5 rounded-xl bg-slate-950 text-slate-200 font-mono text-xs leading-relaxed overflow-x-auto border border-white/10 max-h-72">
                     <code>{selectedNode.codeSnippet}</code>
                   </pre>
                 </div>
@@ -864,18 +862,18 @@ export default function LiveArchitectureFlowchart() {
               {activeTab === "contracts" && (
                 <div className="mt-3 space-y-3">
                   <div>
-                    <span className="text-[10px] font-mono uppercase text-[var(--text-muted)] font-bold block mb-1">
+                    <span className="text-xs font-mono text-[var(--text-muted)] font-bold block mb-1">
                       Input Payload
                     </span>
-                    <pre className="p-2.5 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[10px] leading-tight overflow-x-auto border border-white/10">
+                    <pre className="p-2.5 rounded-xl bg-slate-950 text-teal-400 font-mono text-xs leading-tight overflow-x-auto border border-white/10">
                       <code>{selectedNode.inputContract}</code>
                     </pre>
                   </div>
                   <div>
-                    <span className="text-[10px] font-mono uppercase text-[var(--text-muted)] font-bold block mb-1">
+                    <span className="text-xs font-mono text-[var(--text-muted)] font-bold block mb-1">
                       Output Response
                     </span>
-                    <pre className="p-2.5 rounded-xl bg-slate-950 text-cyan-300 font-mono text-[10px] leading-tight overflow-x-auto border border-white/10">
+                    <pre className="p-2.5 rounded-xl bg-slate-950 text-teal-300 font-mono text-xs leading-tight overflow-x-auto border border-white/10">
                       <code>{selectedNode.outputContract}</code>
                     </pre>
                   </div>
@@ -891,7 +889,7 @@ export default function LiveArchitectureFlowchart() {
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)]">
                     <span className="text-[var(--text-muted)]">Circuit Status:</span>
-                    <span className="font-bold text-emerald-500">OPTIMAL / PASS</span>
+                    <span className="font-bold text-teal-500">OPTIMAL / PASS</span>
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)]">
                     <span className="text-[var(--text-muted)]">P99 Latency:</span>
@@ -907,12 +905,12 @@ export default function LiveArchitectureFlowchart() {
           </div>
 
           {/* Quick Scenario Outcome Summary */}
-          <div className="p-4 rounded-2xl bg-indigo-50/50 dark:bg-white/[0.02] border border-indigo-500/20 text-xs space-y-2">
-            <div className="flex items-center justify-between font-mono font-bold text-indigo-600 dark:text-indigo-400">
+          <div className="p-4 rounded-2xl bg-teal-50/50 dark:bg-white/[0.02] border border-teal-500/20 text-xs space-y-2">
+            <div className="flex items-center justify-between font-mono font-bold text-teal-600 dark:text-teal-400">
               <span>Scenario Expected Result</span>
-              <span className="uppercase">{currentScenario.expectedOutcome}</span>
+              <span className="">{currentScenario.expectedOutcome}</span>
             </div>
-            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed">
               {currentScenario.description}
             </p>
           </div>
@@ -937,19 +935,19 @@ function FlowNodeCard({ node, state, isSelected, onClick, compact = false }: Flo
   let bgClass = "bg-[var(--bg-base)]/70 hover:bg-[var(--bg-base)]";
 
   if (state === "active") {
-    borderClass = "border-indigo-500 ring-2 ring-indigo-500/50 shadow-lg shadow-indigo-500/20";
-    bgClass = "bg-indigo-50/80 dark:bg-indigo-950/40";
+    borderClass = "border-teal-500 ring-2 ring-teal-500/50 shadow-lg shadow-teal-500/20";
+    bgClass = "bg-teal-50/80 dark:bg-teal-950/40";
     stateBadge = (
-      <span className="flex items-center gap-1 text-[9px] font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/30 animate-pulse">
-        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-ping" />
+      <span className="flex items-center gap-1 text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded border border-teal-500/30 ">
+        <span className="w-1.5 h-1.5 rounded-full bg-teal-500 " />
         ACTIVE
       </span>
     );
   } else if (state === "completed") {
-    borderClass = "border-emerald-500/40";
-    bgClass = "bg-emerald-50/30 dark:bg-emerald-950/15";
+    borderClass = "border-teal-500/40";
+    bgClass = "bg-teal-50/30 dark:bg-teal-950/15";
     stateBadge = (
-      <span className="text-[9px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+      <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded border border-teal-500/20">
         ✓ PASS
       </span>
     );
@@ -975,7 +973,7 @@ function FlowNodeCard({ node, state, isSelected, onClick, compact = false }: Flo
           </div>
           {stateBadge}
         </div>
-        <span className="font-mono text-[10px] text-[var(--text-muted)] truncate">
+        <span className="font-mono text-xs text-[var(--text-muted)] truncate">
           {node.latencyBudget}
         </span>
       </button>
@@ -993,25 +991,25 @@ function FlowNodeCard({ node, state, isSelected, onClick, compact = false }: Flo
             className="w-2.5 h-2.5 rounded-full shrink-0"
             style={{ backgroundColor: node.statusColor }}
           />
-          <h4 className="font-bold text-xs sm:text-sm text-[var(--text-primary)] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+          <h4 className="font-bold text-xs sm:text-sm text-[var(--text-primary)] group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
             {node.name}
           </h4>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {stateBadge}
-          <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-muted)]">
+          <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-muted)]">
             {node.latencyBudget}
           </span>
         </div>
       </div>
 
-      <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 leading-relaxed">
+      <p className="text-xs text-[var(--text-muted)] line-clamp-2 leading-relaxed">
         {node.description}
       </p>
 
-      <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)] pt-2 border-t border-[var(--border)]/50">
+      <div className="mt-2.5 flex items-center justify-between text-xs font-mono text-[var(--text-muted)] pt-2 border-t border-[var(--border)]/50">
         <span className="truncate max-w-[60%]">{node.tech}</span>
-        <span className="text-indigo-500 font-semibold group-hover:underline">Inspect →</span>
+        <span className="text-teal-500 font-semibold group-hover:underline">Inspect →</span>
       </div>
     </button>
   );

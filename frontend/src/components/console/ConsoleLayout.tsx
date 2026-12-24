@@ -1,187 +1,154 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
-import {
-  Activity,
-  Cpu,
-  Download,
-  ExternalLink,
-  FileText,
-  HelpCircle,
-  Layers,
-  LogOut,
-  Search,
-  Sliders,
-  UploadCloud,
-  Zap,
-} from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronDown, CircleHelp, Download, FileText, FileUp, Gauge, LogOut, Menu, Search, Settings, Users, Wrench, X } from "lucide-react";
+import Logo, { LogoMark } from "@/components/brand/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LanguageSelector from "@/components/common/LanguageSelector";
 import AppDownloadSheet, { useAppDownload } from "@/components/common/AppDownloadSheet";
-import { useTheme } from "@/lib/theme-context";
 import { useAuth } from "@/lib/auth-context";
 import { useLanguage } from "@/lib/i18n/context";
+import { applyTextSize, readTextSize } from "@/lib/text-size";
 
-interface NavItem {
-  href: string;
-  key: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  tab?: string;
-}
-
-const PRIMARY_NAV: NavItem[] = [
-  { href: "/dashboard", key: "nav.diagnosticsChat", label: "Fix a machine", icon: Activity, tab: "ui.tab.fix" },
-  { href: "/documents", key: "nav.technicalManuals", label: "Manuals", icon: FileText, tab: "ui.tab.manuals" },
-  { href: "/upload", key: "nav.uploadEngine", label: "Upload manuals", icon: UploadCloud },
-  { href: "/search", key: "nav.vectorSearch", label: "Search", icon: Search, tab: "ui.tab.search" },
-  { href: "/status", key: "nav.infrastructureStatus", label: "System status", icon: Layers, tab: "ui.tab.status" },
-  { href: "/settings", key: "nav.systemSettings", label: "Settings", icon: Sliders, tab: "ui.tab.settings" },
+/** What a worker needs every day. These four are also the phone tabs. */
+const DAILY = [
+  { href: "/dashboard", label: "ui.fix", icon: Wrench },
+  { href: "/documents", label: "ui.tab.manuals", icon: FileText },
+  { href: "/search", label: "ui.tab.search", icon: Search },
+  { href: "/help", label: "ui.nav.help", icon: CircleHelp },
 ];
 
-const REFERENCE_NAV: NavItem[] = [
-  { href: "/models/apex", key: "nav.modelSpecs", label: "Apex model", icon: Cpu },
-  { href: "/architecture", key: "nav.liveArchitecture", label: "Architecture", icon: Layers },
-  { href: "/help", key: "nav.fieldHandbook", label: "Help", icon: HelpCircle },
-  { href: "/inspector", key: "nav.judgeStudio", label: "Inspector", icon: Zap },
+/** What a manager or engineer needs now and then. Kept behind "More". */
+const SETUP = [
+  { href: "/upload", label: "ui.foot.upload", icon: FileUp },
+  { href: "/admin", label: "nav.team", icon: Users, admin: true },
+  { href: "/status", label: "ui.foot.status", icon: Gauge },
+  { href: "/settings", label: "ui.tab.settings", icon: Settings },
 ];
 
-const isActive = (pathname: string, href: string) =>
-  pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"));
+const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 
-/**
- * Console shell. Desktop: a quiet side menu. Phones and tablets: a slim top bar
- * and app-style bottom tabs, so every screen is one thumb tap away.
- */
+/** App shell. Desktop: side menu. Phones and tablets: bottom tabs, one thumb tap each. */
 export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { theme } = useTheme();
   const { user, logout } = useAuth();
   const { t } = useLanguage();
   const app = useAppDownload(false);
-  const logo = theme === "light" ? "/brand-icon-light.png" : "/brand-icon-dark.png";
+  const [moreOpen, setMoreOpen] = useState(false);
+  const setup = SETUP.filter((n) => !n.admin || user?.role === "admin");
+  const inSetup = setup.some((n) => isActive(pathname, n.href));
 
-  const handleLogout = () => {
-    logout();
-    router.push("/login");
+  useEffect(() => applyTextSize(readTextSize()), []);
+  useEffect(() => setMoreOpen(false), [pathname]);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [moreOpen]);
+
+  const link = (n: { href: string; label: string; icon: React.ComponentType }) => {
+    const on = isActive(pathname, n.href);
+    return (
+      <Link key={n.href} href={n.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
+        <n.icon />
+        {t(n.label)}
+      </Link>
+    );
   };
 
-  const current = [...PRIMARY_NAV, ...REFERENCE_NAV].find((n) => isActive(pathname, n.href));
-  const label = (n: NavItem) => t(n.key, n.label);
-
   return (
-    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] flex">
-      {/* Desktop side menu */}
-      <aside className="mx-side" aria-label="Console menu">
-        <Link href="/dashboard" className="mx-logo" style={{ padding: "0 12px 20px" }}>
-          <Image src={logo} alt="" width={28} height={28} priority />
-          <span>Mend-x</span>
-          <span className="text-sm font-normal text-[var(--text-muted)]" style={{ marginLeft: "auto", fontFamily: "inherit" }}>
-            {t("ui.con.console")}
-          </span>
+    <div>
+      <aside className="mx-side">
+        <Link href="/dashboard" className="mx-logo" aria-label="MEND-X">
+          <Logo accent="var(--mx-signal)" />
         </Link>
-
-        <nav className="mx-side-nav" aria-label="Console">
-          {PRIMARY_NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={isActive(pathname, n.href) ? "on" : ""}>
-              <n.icon className="w-[18px] h-[18px]" />
-              {label(n)}
-            </Link>
-          ))}
-        </nav>
-
-        <p className="text-sm text-[var(--text-muted)]" style={{ margin: "24px 12px 8px" }}>
-          {t("ui.con.reference")}
-        </p>
-        <nav className="mx-side-nav" aria-label="Reference">
-          {REFERENCE_NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={isActive(pathname, n.href) ? "on" : ""}>
-              <n.icon className="w-[18px] h-[18px]" />
-              {label(n)}
-            </Link>
-          ))}
-          <Link href="/">
-            <ExternalLink className="w-[18px] h-[18px]" />
-            {t("ui.con.back")}
-          </Link>
-        </nav>
-
-        {app.offer && (
-        <button
-          type="button"
-          onClick={app.show}
-          className="mx-btn mx-btn-secondary"
-          style={{ margin: "20px 4px 0", justifyContent: "flex-start", color: "var(--mx-brand)" }}
-        >
-          <Download className="w-[18px] h-[18px]" /> {t("ui.con.getApp")}
-        </button>
-        )}
-
-        <div style={{ marginTop: "auto", padding: 12, borderTop: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 12 }}>
-          <span
-            style={{ width: 32, height: 32, borderRadius: 10, background: "var(--mx-ok-bg)", color: "var(--mx-brand)", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 14 }}
-          >
-            {(user?.full_name ?? user?.email ?? "T")[0].toUpperCase()}
-          </span>
-          <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-            <span className="text-sm font-semibold truncate">{user?.full_name ?? t("ui.con.technician")}</span>
-            <span className="text-xs text-[var(--text-muted)] truncate">{user?.email ?? ""}</span>
-          </span>
-          <button type="button" onClick={handleLogout} className="mx-icon-btn" style={{ marginLeft: "auto", width: 36, height: 36 }} aria-label={t("ui.signOut")}>
-            <LogOut className="w-4 h-4" />
+        <nav aria-label="Main">{DAILY.map(link)}</nav>
+        <details open={inSetup || undefined} style={{ marginTop: 14 }}>
+          <summary>
+            <Menu />
+            {t("nav.more")}
+            <ChevronDown />
+          </summary>
+          <nav aria-label={t("nav.more")}>
+            {setup.map(link)}
+            {app.offer && (
+              <button type="button" className="mx-side-btn" onClick={app.show}>
+                <Download />
+                {t("ui.getApp")}
+              </button>
+            )}
+          </nav>
+        </details>
+        <div style={{ marginTop: "auto", paddingTop: 20 }}>
+          <p className="m-0" style={{ padding: "0 12px 6px", lineHeight: 1.3, overflowWrap: "anywhere" }}>
+            <b>{user?.full_name ?? t("ui.con.technician")}</b>
+            <br />
+            <span className="mx-small" style={{ color: "var(--mx-on-deep-2)" }}>{user?.email}</span>
+          </p>
+          <button type="button" className="mx-side-btn" onClick={logout}>
+            <LogOut />
+            {t("ui.signOut")}
           </button>
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 lg:ml-[248px] pb-16 lg:pb-0">
-        {/* Top bar */}
-        <header
-          className="sticky top-0 z-20 bg-[var(--bg-surface)] border-b border-[var(--border)] flex items-center gap-3"
-          style={{ minHeight: 60, padding: "8px 20px" }}
-        >
-          <Link href="/dashboard" className="mx-logo lg:hidden" aria-label="Mend-x console">
-            <Image src={logo} alt="" width={26} height={26} />
+      <div className="mx-app">
+        <header className="mx-topbar">
+          <Link href="/dashboard" className="mx-logo mx-touch-only" aria-label="MEND-X">
+            <LogoMark />
           </Link>
-          <span className="text-sm text-[var(--text-muted)] hidden sm:inline">
-            {t("ui.con.console")} / <b className="text-[var(--text-primary)]">{current ? label(current) : t("ui.con.workspace")}</b>
-          </span>
-          <div className="flex items-center gap-2" style={{ marginLeft: "auto" }}>
-            <span className="hidden sm:inline">
-              <LanguageSelector variant="header-pill" />
-            </span>
-            {app.offer && (
-              <button type="button" className="mx-icon-btn mx-brandish lg:hidden" onClick={app.show} aria-label={t("ui.getApp")}>
-                <Download className="w-[18px] h-[18px]" />
-              </button>
-            )}
+          <div className="mx-actions">
+            <LanguageSelector />
             <ThemeToggle />
-            <button type="button" className="mx-icon-btn lg:hidden" onClick={handleLogout} aria-label={t("ui.signOut")}>
-              <LogOut className="w-4 h-4" />
-            </button>
           </div>
         </header>
-
-        <main className="flex-1 pt-4 lg:pt-2 px-4 sm:px-8 pb-6">{children}</main>
+        <main className="mx-main">{children}</main>
       </div>
 
-      {/* Phones and tablets: bottom tabs */}
-      <nav className="mx-tabbar" aria-label="Console sections">
-        {PRIMARY_NAV.filter((n) => n.tab).map((n) => {
+      <nav className="mx-tabbar" aria-label="Main">
+        {DAILY.map((n) => {
           const on = isActive(pathname, n.href);
           return (
             <Link key={n.href} href={n.href} className={`mx-tab${on ? " on" : ""}`} aria-current={on ? "page" : undefined}>
-              <i>
-                <n.icon className="w-5 h-5" />
-              </i>
-              {t(n.tab ?? "")}
+              <n.icon />
+              {n.href === "/dashboard" ? t("ui.tab.fix") : t(n.label)}
             </Link>
           );
         })}
+        <button type="button" className={`mx-tab${inSetup ? " on" : ""}`} onClick={() => setMoreOpen(true)} aria-haspopup="dialog">
+          <Menu />
+          {t("nav.more")}
+        </button>
       </nav>
+
+      {moreOpen && (
+        <div className="mx-veil" onClick={() => setMoreOpen(false)}>
+          <div className="mx-sheet" role="dialog" aria-modal="true" aria-label={t("nav.more")} onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between gap-4">
+              <b>{user?.full_name ?? t("ui.con.technician")}</b>
+              <button type="button" className="mx-icon-btn" autoFocus onClick={() => setMoreOpen(false)} aria-label={t("nav.close")}>
+                <X />
+              </button>
+            </div>
+            <nav aria-label={t("nav.more")}>
+              {setup.map(link)}
+              {app.offer && (
+                <button type="button" onClick={() => { setMoreOpen(false); app.show(); }}>
+                  <Download />
+                  {t("ui.getApp")}
+                </button>
+              )}
+              <button type="button" onClick={logout}>
+                <LogOut />
+                {t("ui.signOut")}
+              </button>
+            </nav>
+          </div>
+        </div>
+      )}
 
       <AppDownloadSheet open={app.open} onClose={app.close} />
     </div>

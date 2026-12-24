@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Troubleshooting Console & Field Workspace",
+  title: "Fix a machine",
   description:
-    "Interactive industrial diagnostics workspace with multi-turn chat, OCR visual fault code extraction, step-by-step repair directives, and page-exact citations.",
+    "Type the code on the machine or send a photo. Get simple repair steps with the manual page.",
   openGraph: {
-    title: "Troubleshooting Console & Field Workspace | MEND - X",
+    title: "Fix a machine | MEND - X",
     description:
-      "Real-time machine troubleshooting console with exact manual citations, fault codes, and safety protocols.",
+      "Simple repair steps for a stopped machine, with the manual page.",
     url: "https://mend-x.dimensitylabs.dev/dashboard",
   },
 };
