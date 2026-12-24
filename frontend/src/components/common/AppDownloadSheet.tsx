@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
-import { Check, Download, ShieldCheck, WifiOff, Zap } from "lucide-react";
-import { useTheme } from "@/lib/theme-context";
+import { Download, ShieldCheck, Smartphone, WifiOff } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 
 /**
@@ -87,7 +85,6 @@ export function useAppDownload(autoOpen = false) {
 }
 
 export default function AppDownloadSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { theme } = useTheme();
   const { t } = useLanguage();
   const [step, setStep] = useState<Step>("intro");
 
@@ -104,107 +101,71 @@ export default function AppDownloadSheet({ open, onClose }: { open: boolean; onC
 
   if (!open) return null;
 
+  const title = t(step === "intro" ? "ui.app.title" : "ui.app.started");
+
   return (
     <div className="mx-veil" onClick={onClose}>
-      <div
-        className="mx-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="mx-apk-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <span className="mx-grab" aria-hidden="true" />
-
+      <div className="mx-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <h2 className="mx-h2" style={{ fontSize: 28 }}>
+          {title}
+        </h2>
         {step === "intro" ? (
           <>
-            <div className="mx-phoneart" aria-hidden="true">
-              <Image
-                src={theme === "light" ? "/brand-icon-light.png" : "/brand-icon-dark.png"}
-                alt=""
-                width={30}
-                height={30}
-              />
-              <span className="mx-phoneart-b">
-                <Check className="w-4 h-4" strokeWidth={2.6} />
-              </span>
-            </div>
-            <h2 id="mx-apk-title" className="mx-display text-center text-2xl font-semibold m-0">
-              {t("ui.app.title")}
-            </h2>
-            <p className="text-center text-[17px] leading-7 text-[var(--text-secondary)] m-0">
+            <p className="m-0" style={{ color: "var(--text-secondary)" }}>
               {t("ui.app.lead")}
             </p>
-            <ul className="mx-feats">
-              <Feature icon={<WifiOff className="w-5 h-5" />} title={t("ui.app.offline")} text={t("ui.app.offlineText")} />
-              <Feature icon={<Zap className="w-5 h-5" />} title={t("ui.app.tap")} text={t("ui.app.tapText")} />
-              <Feature icon={<ShieldCheck className="w-5 h-5" />} title={t("ui.app.safe")} text={t("ui.app.safeText")} />
+            <ul className="mx-list">
+              {[
+                { icon: WifiOff, title: "ui.app.offline", text: "ui.app.offlineText" },
+                { icon: Smartphone, title: "ui.app.tap", text: "ui.app.tapText" },
+                { icon: ShieldCheck, title: "ui.app.safe", text: "ui.app.safeText" },
+              ].map((f) => (
+                <li key={f.title} style={{ fontSize: 17, padding: "12px 0" }}>
+                  <f.icon />
+                  <span>
+                    {t(f.title)}
+                    <span className="block mx-muted" style={{ fontWeight: 400 }}>
+                      {t(f.text)}
+                    </span>
+                  </span>
+                </li>
+              ))}
             </ul>
             <a
               href={APK_URL}
               download="Mend-x.apk"
-              className="mx-btn mx-btn-primary mx-bigbtn"
+              className="mx-btn mx-btn-primary mx-btn-big"
               onClick={() => {
                 markDownloaded();
                 setStep("steps");
               }}
             >
-              <Download className="w-5 h-5" />
+              <Download />
               {t("ui.app.download")}
             </a>
-            <button type="button" className="mx-later" onClick={onClose}>
+            <button type="button" className="mx-btn mx-btn-quiet" onClick={onClose}>
               {t("ui.app.later")}
             </button>
-            <p className="text-center text-sm text-[var(--text-muted)] m-0">{t("ui.app.android")}</p>
+            <p className="m-0 mx-small mx-muted text-center">{t("ui.app.android")}</p>
           </>
         ) : (
           <>
-            <div className="mx-phoneart" aria-hidden="true">
-              <Download className="w-8 h-8" />
-            </div>
-            <h2 id="mx-apk-title" className="mx-display text-center text-2xl font-semibold m-0">
-              {t("ui.app.started")}
-            </h2>
-            <p className="text-center text-[17px] text-[var(--text-secondary)] m-0">{t("ui.app.three")}</p>
-            <ol className="mx-isteps">
-              <li>
-                <span className="mx-inum">1</span>
-                <span>{t("ui.app.step1")}</span>
-              </li>
-              <li>
-                <span className="mx-inum">2</span>
-                <span>{t("ui.app.step2")}</span>
-              </li>
-              <li>
-                <span className="mx-inum">3</span>
-                <span>{t("ui.app.step3")}</span>
-              </li>
+            <p className="m-0">{t("ui.app.three")}</p>
+            <ol style={{ margin: 0, paddingLeft: 24, listStyle: "decimal", display: "grid", gap: 12, fontSize: 18 }}>
+              <li>{t("ui.app.step1")}</li>
+              <li>{t("ui.app.step2")}</li>
+              <li>{t("ui.app.step3")}</li>
             </ol>
-            <p className="text-center text-sm m-0" style={{ color: "var(--mx-ok-fg)" }}>
-              {t("ui.app.after")}
-            </p>
-            <button type="button" className="mx-btn mx-btn-primary mx-bigbtn" onClick={onClose}>
+            <div className="mx-note ok">{t("ui.app.after")}</div>
+            <button type="button" className="mx-btn mx-btn-primary mx-btn-big" onClick={onClose}>
               {t("ui.app.done")}
             </button>
-            <a href={APK_URL} download="Mend-x.apk" className="mx-later text-center grid place-items-center no-underline">
+            <a href={APK_URL} download="Mend-x.apk" className="mx-btn mx-btn-quiet">
               {t("ui.app.retry")}
             </a>
           </>
         )}
       </div>
     </div>
-  );
-}
-
-function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
-  return (
-    <li>
-      <span className="mx-fi" aria-hidden="true">
-        {icon}
-      </span>
-      <span className="flex flex-col text-[15px] leading-[21px] text-[var(--text-muted)]">
-        <b className="text-base text-[var(--text-primary)]">{title}</b>
-        {text}
-      </span>
-    </li>
   );
 }

@@ -145,6 +145,7 @@ Frontend architecture and UI component specifications.
 | File | Description |
 |---|---|
 | [08-frontend/frontend-architecture.md](08-frontend/frontend-architecture.md) | Next.js App Router structure, auth context, API client design, and state management approach. |
+| [08-frontend/design-system.md](08-frontend/design-system.md) | Design rules for the web app: colours and what they mean, type, wording, touch sizes, and the job sheet. |
 | [08-frontend/technician-ui.md](08-frontend/technician-ui.md) | Technician chat interface specification: layout, component hierarchy, interaction flows. |
 | [08-frontend/loading-error-empty-states.md](08-frontend/loading-error-empty-states.md) | Design specification for loading states, error states, and empty states across all UI components. |
 
@@ -231,14 +232,14 @@ Implementation planning, risk management, and pre-submission verification.
 | 05-ai | 2 |
 | 06-data | 2 |
 | 07-api | 5 |
-| 08-frontend | 3 |
+| 08-frontend | 4 |
 | 09-security | 3 |
 | 10-testing | 4 |
 | 11-observability | 1 |
 | 12-devops | 2 |
 | 13-evaluation | 1 |
 | 14-project-management | 4 |
-| **Total** | **58** |
+| **Total** | **59** |
 
 ---
 

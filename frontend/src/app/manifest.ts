@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "From Failure to Function: Zero-Hallucination Industrial RAG Troubleshooting Platform for Factory Equipment.",
     start_url: "/",
     display: "standalone",
-    background_color: "#06070a",
-    theme_color: "#00f5a0",
+    background_color: "#eceeeb",
+    theme_color: "#0c332d",
     icons: [
       {
         src: "/favicon.svg",

@@ -1,27 +1,30 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Archivo, Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "@/lib/auth-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LanguageProvider } from "@/lib/i18n/context";
-import { SpaceWarpProvider } from "@/components/common/SpaceWarpPortal";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+// Atkinson Hyperlegible was drawn so that 0/O, 1/l/I and 5/S cannot be confused.
+// That matters when a worker reads a fault code or a torque value.
+const body = Atkinson_Hyperlegible_Next({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-body-face",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+// Archivo at its widest matches the MEND-X wordmark.
+const display = Archivo({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
   variable: "--font-display-face",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+// Fault codes only, inside the dark "machine display" boxes.
+const code = Atkinson_Hyperlegible_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-code-face",
   display: "swap",
 });
 
@@ -163,9 +166,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="light" className={`light ${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`light ${body.variable} ${display.variable} ${code.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#f7f9f9" />
+        <meta name="theme-color" content="#eceeeb" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <script
@@ -173,11 +176,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="font-sans antialiased min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-200">
+      <body className="antialiased min-h-screen">
         <ThemeProvider>
           <SessionProvider>
             <LanguageProvider>
-              <SpaceWarpProvider>{children}</SpaceWarpProvider>
+              {children}
             </LanguageProvider>
           </SessionProvider>
         </ThemeProvider>
