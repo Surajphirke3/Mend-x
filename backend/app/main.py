@@ -28,6 +28,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     yield
 
+    from app.services.cache import cache
+
+    await cache.close()
     logger.info("MEND - X shutting down")
 
 

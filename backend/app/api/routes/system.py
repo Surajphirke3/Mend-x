@@ -13,6 +13,7 @@ from app.core.logging import get_logger
 from app.db.chroma import ChromaRepository
 from app.db.session import get_db
 from app.models.user import User
+from app.services.cache import cache
 
 router = APIRouter(tags=["system"])
 logger = get_logger("api.system")
@@ -89,10 +90,12 @@ async def get_system_status(
 
     # 4. Cache probe
     probes["cache"] = {
-        "status": "active",
-        "embedding_cache_ttl": 300,
-        "retrieval_cache_ttl": 600,
-        "strategy": "bounded_lru",
+        "status": "active" if settings.CACHE_ENABLED else "off",
+        "backend": cache.backend,
+        "embedding_cache_ttl": settings.CACHE_EMBEDDING_TTL_SECONDS,
+        "retrieval_cache_ttl": settings.CACHE_ANSWER_TTL_SECONDS,
+        "hits": cache.hits,
+        "misses": cache.misses,
     }
 
     # 5. Groq Model probe
