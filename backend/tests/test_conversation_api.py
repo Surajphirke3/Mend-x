@@ -120,24 +120,34 @@ def test_send_message_calls_rag():
     app = _get_app()
     conv = _make_conv(machine_id=_MACHINE_ID)
 
-    with patch("app.api.routes.conversation.RAGPipeline") as MockPipeline:
+    # The route opens its own sessions: one for the RAG call, one to save the reply.
+    rag_db, save_db = AsyncMock(), AsyncMock()
+    save_db.add = MagicMock()
+
+    async def fake_refresh(obj):
+        obj.id = _MSG_ID
+
+    save_db.refresh.side_effect = fake_refresh
+    session_factory = MagicMock()
+    session_factory.return_value.__aenter__ = AsyncMock(side_effect=[rag_db, save_db])
+    session_factory.return_value.__aexit__ = AsyncMock(return_value=False)
+
+    with patch("app.api.routes.conversation.RAGPipeline") as MockPipeline, patch(
+        "app.db.session.AsyncSessionLocal", session_factory
+    ):
         instance = AsyncMock()
-        instance.query = AsyncMock(return_value=_RAG_SOLUTION)
+        instance.query = AsyncMock(return_value=dict(_RAG_SOLUTION))
         MockPipeline.return_value = instance
 
         from app.api.deps import get_db
 
         async def _db_with_conv():
             db = AsyncMock()
+            db.add = MagicMock()
             first_ex = MagicMock()
             first_ex.scalar_one_or_none.return_value = conv
             history_ex = MagicMock()
             history_ex.scalars.return_value.all.return_value = []
-            msg_mock = MagicMock()
-            msg_mock.id = _MSG_ID
-            async def fake_refresh(obj):
-                obj.id = _MSG_ID
-            db.refresh.side_effect = fake_refresh
             db.execute = AsyncMock(side_effect=[first_ex, history_ex])
             yield db
 
@@ -151,6 +161,12 @@ def test_send_message_calls_rag():
     assert resp.status_code == 200
     data = resp.json()["data"]
     assert data["answer_type"] == "solution"
+    assert data["message_id"] == str(_MSG_ID)
+
+    MockPipeline.assert_called_once_with(rag_db)
+    assert instance.query.await_args.kwargs["machine_id"] == _MACHINE_ID
+    assert save_db.add.call_args.args[0].role == "assistant"
+    save_db.commit.assert_awaited_once()
 
 
 # ── POST /conversations/{id}/disambiguate ────────────────────────────────────
