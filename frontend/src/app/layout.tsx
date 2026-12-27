@@ -1,86 +1,45 @@
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "@/lib/auth-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LanguageProvider } from "@/lib/i18n/context";
-import { SpaceWarpProvider } from "@/components/common/SpaceWarpPortal";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display-face",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
+// Downloaded once at build time and served with the site, so it also works without internet.
+const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-figtree", display: "swap" });
 
 const SITE_URL = "https://mend-x.dimensitylabs.dev";
-const SITE_TITLE = "MEND - X — From Failure to Function | Industrial Intelligence Platform";
+const SITE_TITLE = "Mend-x | From failure to function";
 const SITE_DESCRIPTION =
-  "Next-generation industrial intelligence & zero-hallucination RAG troubleshooting platform. Transforms 800-page OEM technical manuals into instantaneous, cited repair protocols for manufacturing equipment.";
+  "A repair helper for factory machines. Type the alarm code or send a photo, and get simple steps from your machine's own manual, with the page number.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: SITE_TITLE,
-    template: "%s | MEND - X — Industrial Intelligence Platform",
-  },
+  title: { default: SITE_TITLE, template: "%s | Mend-x" },
   description: SITE_DESCRIPTION,
-  applicationName: "MEND - X",
+  applicationName: "Mend-x",
   authors: [{ name: "Dimensity Labs", url: SITE_URL }],
   creator: "Dimensity Labs",
   publisher: "Dimensity Labs",
-  generator: "Next.js",
   keywords: [
-    "MEND - X",
-    "MEND-X",
+    "Mend-x",
     "Dimensity Labs",
-    "Industrial Intelligence Platform",
-    "Industrial RAG",
-    "Factory Floor Diagnostics",
-    "Zero Downtime Manufacturing",
-    "OEM Technical Manual Troubleshooting",
-    "Siemens SINAMICS G120",
-    "Siemens SINAMICS S120",
-    "Allen-Bradley PowerFlex 755",
-    "Groq LPU Inference",
-    "SCADA Predictive Maintenance",
-    "Zero-Hallucination Retrieval",
-    "Industrial AI Assistant",
-    "Sub-8s Machine Diagnosis",
-    "Optical Fault Code OCR",
+    "machine repair",
+    "machine alarm codes",
+    "factory maintenance",
+    "machine manual search",
+    "Siemens SINAMICS",
+    "Allen-Bradley PowerFlex",
+    "Haas alarm codes",
   ],
-  alternates: {
-    canonical: SITE_URL,
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
     url: SITE_URL,
-    siteName: "MEND - X by Dimensity Labs",
+    siteName: "Mend-x by Dimensity Labs",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: `${SITE_URL}/og-image.png`,
-        secureUrl: `${SITE_URL}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "MEND - X — From Failure to Function | Industrial Diagnostics Platform",
-        type: "image/png",
-      },
-    ],
+    images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: "Mend-x, from failure to function", type: "image/png" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -90,18 +49,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [`${SITE_URL}/og-image.png`],
   },
-  robots: {
-    index: true,
-    follow: true,
-    nocache: false,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -112,73 +60,45 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
   },
   manifest: "/manifest.webmanifest",
-  category: "Industrial Technology & Artificial Intelligence",
 };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#e2ecf4" };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "SoftwareApplication",
-      "name": "MEND - X",
-      "alternateName": "MEND-X Industrial Diagnostics",
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "All",
-      "url": SITE_URL,
-      "description": SITE_DESCRIPTION,
-      "screenshot": `${SITE_URL}/og-image.png`,
-      "softwareVersion": "3.0.0",
-      "author": {
-        "@type": "Organization",
-        "name": "Dimensity Labs",
-        "url": SITE_URL,
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD",
-      },
-      "featureList": [
-        "Deterministic Zero-Hallucination Retrieval Augmented Generation",
-        "Apex 4B domain-trained repair model on Groq LPU",
-        "Automated Multi-Page OEM PDF Parsing and Chunking",
-        "Multimodal Optical Fault Code Recognition",
-        "Air-Gapped & Offline Plant Compatibility",
-        "Real-Time SCADA Telemetry & Execution Pipeline Tracker",
+      name: "Mend-x",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "All",
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      screenshot: `${SITE_URL}/og-image.png`,
+      author: { "@type": "Organization", name: "Dimensity Labs", url: SITE_URL },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: [
+        "Answers from your machine's own manual, with the page number",
+        "Reads alarm codes from photos",
+        "Works in 10 languages",
+        "Reads PDF manuals, including scanned pages",
       ],
     },
-    {
-      "@type": "Organization",
-      "name": "Dimensity Labs",
-      "url": SITE_URL,
-      "logo": `${SITE_URL}/dimensity-labs.png`,
-      "sameAs": ["https://github.com/Surajphirke3/VH26-37-DIMENSITYLABS"],
-    },
+    { "@type": "Organization", name: "Dimensity Labs", url: SITE_URL, logo: `${SITE_URL}/dimensity-labs.png` },
   ],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light" className={`light ${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`light ${figtree.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#f7f9f9" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body className="font-sans antialiased min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-200">
+      <body className="antialiased min-h-screen w-full overflow-x-clip">
         <ThemeProvider>
           <SessionProvider>
-            <LanguageProvider>
-              <SpaceWarpProvider>{children}</SpaceWarpProvider>
-            </LanguageProvider>
+            <LanguageProvider>{children}</LanguageProvider>
           </SessionProvider>
         </ThemeProvider>
       </body>

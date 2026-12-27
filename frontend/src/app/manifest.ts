@@ -2,14 +2,14 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MEND - X — Industrial Intelligence Platform",
-    short_name: "MEND - X",
+    name: "Mend-x",
+    short_name: "Mend-x",
     description:
-      "From Failure to Function: Zero-Hallucination Industrial RAG Troubleshooting Platform for Factory Equipment.",
+      "Simple repair steps for factory machines, straight from the manual.",
     start_url: "/",
     display: "standalone",
-    background_color: "#06070a",
-    theme_color: "#00f5a0",
+    background_color: "#f9f8f7",
+    theme_color: "#e2ecf4",
     icons: [
       {
         src: "/favicon.svg",
