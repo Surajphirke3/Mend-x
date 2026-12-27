@@ -11,5 +11,5 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const model = getModel(id);
   if (!model) notFound();
 
-  return <ModelDetailClient modelId={id} />;
+  return <ModelDetailClient />;
 }

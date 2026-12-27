@@ -38,6 +38,7 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
         "/architecture",
         "/workflow",
         "/help",
+        "/watch",
         "/inspector",
         "/demo",
       ].some(
@@ -263,7 +264,7 @@ export const sendMessage = (
     }),
   });
 
-// backend: {success, data: {message, machine_id}} — returns no answer, caller ignores body
+// backend: {success, data: TroubleshootingResponse} — asks the last question again for this machine
 export const disambiguate = (
   conversationId: string,
   machineId: string,

@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 
+const title = "Apex";
+const description = "Apex is the AI model inside Mend-x. It reads the manual pages and writes the repair steps, with the page number.";
+
 export const metadata: Metadata = {
-  title: "Apex — the Mend-x repair model",
-  description:
-    "Apex is the Mend-x repair model: it reads your machine's manual and gives simple, cited repair steps.",
-  openGraph: {
-    title: "Apex — the Mend-x repair model | MEND - X",
-    description:
-      "Simple repair steps from the manual, with the page number, in seconds.",
-    url: "https://mend-x.dimensitylabs.dev/models/apex",
-  },
+  title,
+  description,
+  openGraph: { title: `${title} | Mend-x`, description, url: "https://mend-x.dimensitylabs.dev/models/apex" },
 };
 
 export default function ModelsLayout({ children }: { children: React.ReactNode }) {

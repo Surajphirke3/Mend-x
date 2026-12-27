@@ -43,6 +43,32 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setMounted(true);
   }, []);
 
+  // Keep <html lang> right on load too, so screen readers and line spacing follow the language
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.lang = language;
+    document.documentElement.dir = SUPPORTED_LANGUAGES.find((l) => l.code === language)?.direction ?? "ltr";
+  }, [mounted, language]);
+
+  // The language menu shows five alphabets. Loading their fonts all at once makes a slow phone
+  // pause when the menu opens, so load them one by one while the page is resting.
+  useEffect(() => {
+    if (!mounted) return;
+    const names = SUPPORTED_LANGUAGES.map((l) => l.nativeName);
+    const pen = document.createElement("canvas").getContext("2d");
+    if (!pen) return;
+    let timer = 0;
+    const next = () => {
+      const name = names.shift();
+      if (!name) return;
+      pen.font = `600 17px ${getComputedStyle(document.body).fontFamily}`;
+      pen.measureText(name);
+      timer = window.setTimeout(next, 250);
+    };
+    timer = window.setTimeout(next, 1200);
+    return () => clearTimeout(timer);
+  }, [mounted]);
+
   const setLanguage = useCallback((newLang: SupportedLanguage) => {
     if (TRANSLATIONS[newLang]) {
       setLanguageState(newLang);

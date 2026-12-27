@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
-import { Check, Download, ShieldCheck, WifiOff, Zap } from "lucide-react";
-import { useTheme } from "@/lib/theme-context";
+import { Download, Globe, ShieldCheck, Zap } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 
 /**
@@ -87,7 +85,6 @@ export function useAppDownload(autoOpen = false) {
 }
 
 export default function AppDownloadSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { theme } = useTheme();
   const { t } = useLanguage();
   const [step, setStep] = useState<Step>("intro");
 
@@ -104,88 +101,53 @@ export default function AppDownloadSheet({ open, onClose }: { open: boolean; onC
 
   if (!open) return null;
 
+  const intro = step === "intro";
   return (
-    <div className="mx-veil" onClick={onClose}>
-      <div
-        className="mx-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="mx-apk-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <span className="mx-grab" aria-hidden="true" />
-
-        {step === "intro" ? (
+    <div className="veil" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="apk-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="apk-title" className="h3" style={{ fontSize: 26 }}>
+          {t(intro ? "ui.app.title" : "ui.app.started")}
+        </h2>
+        <p className="mute m0">{t(intro ? "h.appLead" : "ui.app.three")}</p>
+        {intro ? (
           <>
-            <div className="mx-phoneart" aria-hidden="true">
-              <Image
-                src={theme === "light" ? "/brand-icon-light.png" : "/brand-icon-dark.png"}
-                alt=""
-                width={30}
-                height={30}
-              />
-              <span className="mx-phoneart-b">
-                <Check className="w-4 h-4" strokeWidth={2.6} />
-              </span>
-            </div>
-            <h2 id="mx-apk-title" className="mx-display text-center text-2xl font-semibold m-0">
-              {t("ui.app.title")}
-            </h2>
-            <p className="text-center text-[17px] leading-7 text-[var(--text-secondary)] m-0">
-              {t("ui.app.lead")}
-            </p>
-            <ul className="mx-feats">
-              <Feature icon={<WifiOff className="w-5 h-5" />} title={t("ui.app.offline")} text={t("ui.app.offlineText")} />
-              <Feature icon={<Zap className="w-5 h-5" />} title={t("ui.app.tap")} text={t("ui.app.tapText")} />
-              <Feature icon={<ShieldCheck className="w-5 h-5" />} title={t("ui.app.safe")} text={t("ui.app.safeText")} />
+            <ul className="list">
+              <Feature icon={<Globe />} title={t("h.c4")} text={t("h.c4d")} />
+              <Feature icon={<Zap />} tint="honey" title={t("ui.app.tap")} text={t("ui.app.tapText")} />
+              <Feature icon={<ShieldCheck />} tint="sage" title={t("ui.app.safe")} text={t("ui.app.safeText")} />
             </ul>
             <a
               href={APK_URL}
               download="Mend-x.apk"
-              className="mx-btn mx-btn-primary mx-bigbtn"
+              className="btn"
               onClick={() => {
                 markDownloaded();
                 setStep("steps");
               }}
             >
-              <Download className="w-5 h-5" />
+              <Download aria-hidden="true" />
               {t("ui.app.download")}
             </a>
-            <button type="button" className="mx-later" onClick={onClose}>
+            <button type="button" className="btn btn2" onClick={onClose}>
               {t("ui.app.later")}
             </button>
-            <p className="text-center text-sm text-[var(--text-muted)] m-0">{t("ui.app.android")}</p>
+            <p className="mute small-t m0">{t("ui.app.android")}</p>
           </>
         ) : (
           <>
-            <div className="mx-phoneart" aria-hidden="true">
-              <Download className="w-8 h-8" />
-            </div>
-            <h2 id="mx-apk-title" className="mx-display text-center text-2xl font-semibold m-0">
-              {t("ui.app.started")}
-            </h2>
-            <p className="text-center text-[17px] text-[var(--text-secondary)] m-0">{t("ui.app.three")}</p>
-            <ol className="mx-isteps">
-              <li>
-                <span className="mx-inum">1</span>
-                <span>{t("ui.app.step1")}</span>
-              </li>
-              <li>
-                <span className="mx-inum">2</span>
-                <span>{t("ui.app.step2")}</span>
-              </li>
-              <li>
-                <span className="mx-inum">3</span>
-                <span>{t("ui.app.step3")}</span>
-              </li>
+            <ol className="list">
+              {[1, 2, 3].map((n) => (
+                <li key={n}>
+                  <span className="numdot">{n}</span>
+                  <span>{t(`ui.app.step${n}`)}</span>
+                </li>
+              ))}
             </ol>
-            <p className="text-center text-sm m-0" style={{ color: "var(--mx-ok-fg)" }}>
-              {t("ui.app.after")}
-            </p>
-            <button type="button" className="mx-btn mx-btn-primary mx-bigbtn" onClick={onClose}>
+            <p className="okbox">{t("ui.app.after")}</p>
+            <button type="button" className="btn" onClick={onClose}>
               {t("ui.app.done")}
             </button>
-            <a href={APK_URL} download="Mend-x.apk" className="mx-later text-center grid place-items-center no-underline">
+            <a href={APK_URL} download="Mend-x.apk" className="linkb" style={{ textAlign: "center", lineHeight: "44px" }}>
               {t("ui.app.retry")}
             </a>
           </>
@@ -195,15 +157,15 @@ export default function AppDownloadSheet({ open, onClose }: { open: boolean; onC
   );
 }
 
-function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+function Feature({ icon, title, text, tint = "" }: { icon: React.ReactNode; title: string; text: string; tint?: string }) {
   return (
     <li>
-      <span className="mx-fi" aria-hidden="true">
+      <span className={`ic ic-s ${tint}`} aria-hidden="true">
         {icon}
       </span>
-      <span className="flex flex-col text-[15px] leading-[21px] text-[var(--text-muted)]">
-        <b className="text-base text-[var(--text-primary)]">{title}</b>
-        {text}
+      <span className="col">
+        <b>{title}</b>
+        <span className="mute">{text}</span>
       </span>
     </li>
   );

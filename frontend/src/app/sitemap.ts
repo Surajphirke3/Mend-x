@@ -12,12 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/dashboard`,
-      lastModified,
-      changeFrequency: "daily" as const,
-      priority: 0.9,
-    },
-    {
       url: `${baseUrl}/problem`,
       lastModified,
       changeFrequency: "weekly" as const,
@@ -42,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/inspector`,
+      url: `${baseUrl}/watch`,
       lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.7,

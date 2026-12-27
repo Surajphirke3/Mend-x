@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 
+const title = "Inside Mend-x";
+const description = "How a thick machine manual turns into a few clear repair steps.";
+
 export const metadata: Metadata = {
-  title: "Platform Architecture — Zero-Hallucination Industrial RAG",
-  description:
-    "Deep dive into MEND-X's 5-stage ingestion pipeline, pgvector and ChromaDB dual vector persistence, deterministic refusal gates, and Groq LPU inference.",
-  openGraph: {
-    title: "Platform Architecture — Zero-Hallucination Industrial RAG | MEND - X",
-    description:
-      "5-stage ingestion pipeline, pgvector and ChromaDB dual vector persistence, deterministic refusal gates, and Groq LPU inference.",
-    url: "https://mend-x.dimensitylabs.dev/architecture",
-  },
+  title,
+  description,
+  openGraph: { title: `${title} | Mend-x`, description, url: "https://mend-x.dimensitylabs.dev/architecture" },
 };
 
-export default function ArchitectureLayout({ children }: { children: React.ReactNode }) {
+export default function InsideLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

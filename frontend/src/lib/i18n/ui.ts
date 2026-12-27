@@ -1,4 +1,5 @@
 import type { SupportedLanguage } from "./translations";
+import { HARBOUR_ROWS } from "./ui-harbour";
 import { PAGE_ROWS } from "./ui-pages";
 
 /**
@@ -320,5 +321,5 @@ const ROWS: Record<string, Row> = {
 
 /** key → language → text, built from ROWS. */
 export const UI_STRINGS: Record<string, Partial<Record<SupportedLanguage, string>>> = Object.fromEntries(
-  Object.entries({ ...ROWS, ...PAGE_ROWS }).map(([key, row]) => [key, Object.fromEntries(ORDER.map((lang, i) => [lang, row[i]]))])
+  Object.entries({ ...ROWS, ...PAGE_ROWS, ...HARBOUR_ROWS }).map(([key, row]) => [key, Object.fromEntries(ORDER.map((lang, i) => [lang, row[i]]))])
 );
