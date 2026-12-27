@@ -49,6 +49,11 @@ class Settings(BaseSettings):
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
 
+    # Cache for repeated questions (falls back to memory if Redis is down)
+    CACHE_ENABLED: bool = True
+    CACHE_ANSWER_TTL_SECONDS: int = 86400
+    CACHE_EMBEDDING_TTL_SECONDS: int = 604800
+
     # AI Provider selection
     LLM_PROVIDER: str = "groq"           # groq | gemini | openrouter | ollama
     EMBEDDING_PROVIDER: str = "gemini"   # gemini | groq | openrouter | ollama | local

@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.core.logging import get_logger
 from app.services.ai.groq import GroqLLM
 from app.services.ai.model_router import ModelRouter
+from app.services.cache import cache, is_cacheable_answer, knowledge_fingerprint, make_key
 from app.services.ingestion.embedder import EmbeddingService
 from app.services.guardrails import GuardrailsManager
 from app.services.rag.disambiguator import MachineDisambiguator
@@ -55,6 +56,40 @@ class RAGPipeline:
         self.language_detector = LanguageDetector()
         self.guardrails = GuardrailsManager()
         self.model_router = ModelRouter()
+
+    @staticmethod
+    def _answer_cache_key(
+        fingerprint: str,
+        query: str,
+        machine_id: UUID | None,
+        machine_name: str,
+        model: str,
+        language: str,
+    ) -> str:
+        """Everything that can change an answer is part of the key.
+
+        Only spacing is normalised. Letter case is kept because it can carry
+        meaning in units (mV and MV).
+        """
+        return make_key(
+            "answer",
+            fingerprint,
+            " ".join(query.split()),
+            machine_id,
+            machine_name,
+            model,
+            language,
+            settings.LLM_PROVIDER,
+            settings.OLLAMA_LLM_MODEL,
+            settings.GEMINI_GENERATION_MODEL,
+            settings.OPENROUTER_MODEL,
+            settings.HUGGINGFACE_MODEL,
+            settings.EMBEDDING_PROVIDER,
+            settings.EVIDENCE_SCORE_THRESHOLD,
+            settings.DISAMBIGUATION_THRESHOLD,
+            settings.INITIAL_TOP_K,
+            settings.RERANKER_TOP_K,
+        )
 
     async def query(
         self,
@@ -180,6 +215,24 @@ class RAGPipeline:
                     "total_latency_ms": int((time.time() - t0) * 1000),
                 }
 
+        # Repeated question? Only plain first questions are safe to share.
+        cache_key = None
+        if not image_data and not conversation_history:
+            fingerprint = await knowledge_fingerprint(self.db)
+            if fingerprint:
+                cache_key = self._answer_cache_key(
+                    fingerprint, query, machine_id, machine_name, resolved_model, detected_lang
+                )
+                cached = await cache.get(cache_key)
+                if cached:
+                    cached["cached"] = True
+                    cached["retrieval_latency_ms"] = 0
+                    cached["rerank_latency_ms"] = 0
+                    cached["llm_latency_ms"] = 0
+                    cached["total_latency_ms"] = int((time.time() - t0) * 1000)
+                    logger.info("rag.cache_hit", latency_ms=cached["total_latency_ms"])
+                    return cached
+
         # 1. Embed
         t_emb = time.time()
         query_embedding = await self.embedder.embed_query(query)
@@ -286,6 +339,10 @@ class RAGPipeline:
         llm_result["total_latency_ms"] = int((time.time() - t0) * 1000)
         llm_result["disambiguation_options"] = None
         llm_result["ocr_result"] = ocr_result
+        llm_result["cached"] = False
+
+        if cache_key and is_cacheable_answer(llm_result):
+            await cache.set(cache_key, llm_result, settings.CACHE_ANSWER_TTL_SECONDS)
 
         logger.info(
             "rag.query_completed",

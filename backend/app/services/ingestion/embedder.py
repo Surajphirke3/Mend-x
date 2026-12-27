@@ -3,8 +3,10 @@ from __future__ import annotations
 import hashlib
 from typing import Dict, List
 
+from app.core.config import settings
 from app.core.logging import get_logger
 from app.services.ai.factory import get_embedding_provider
+from app.services.cache import cache, make_key
 
 logger = get_logger("ingestion.embedder")
 
@@ -36,7 +38,14 @@ class EmbeddingService:
         return embedding
 
     async def embed_query(self, text: str) -> List[float]:
-        return await self._provider.embed_query(text)
+        key = make_key("embedding", settings.EMBEDDING_PROVIDER, self.model, text)
+        cached = await cache.get(key)
+        if cached:
+            return cached
+        embedding = await self._provider.embed_query(text)
+        if embedding:
+            await cache.set(key, embedding, settings.CACHE_EMBEDDING_TTL_SECONDS)
+        return embedding
 
     async def embed_batch(self, texts: List[str]) -> List[List[float]]:
         if not texts:
