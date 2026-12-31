@@ -27,7 +27,7 @@ async def _seed_admin(db: AsyncSession) -> tuple[str, str]:
     from app.core.security import hash_password
     from app.models.user import User, UserRole
 
-    email = "admin-inttest@mechmind.test"
+    email = "admin-inttest@mechmind.example"
     password = "AdminPass1!"
     user = User(
         email=email,
@@ -62,7 +62,7 @@ async def test_register_and_login(app_client: AsyncClient, db_session: AsyncSess
     resp = await app_client.post(
         "/api/v1/auth/register",
         json={
-            "email": "tech1@mechmind.test",
+            "email": "tech1@mechmind.example",
             "password": "TechPass1!",
             "full_name": "Tech One",
             "role": "technician",
@@ -70,12 +70,12 @@ async def test_register_and_login(app_client: AsyncClient, db_session: AsyncSess
         headers={"Authorization": f"Bearer {token}"},
     )
     assert resp.status_code == 201, resp.text
-    assert resp.json()["email"] == "tech1@mechmind.test"
+    assert resp.json()["email"] == "tech1@mechmind.example"
 
     # Login as the new user and verify token works
     login_resp = await app_client.post(
         "/api/v1/auth/login",
-        json={"email": "tech1@mechmind.test", "password": "TechPass1!"},
+        json={"email": "tech1@mechmind.example", "password": "TechPass1!"},
     )
     assert login_resp.status_code == 200
     access = login_resp.json()["access_token"]
@@ -83,7 +83,7 @@ async def test_register_and_login(app_client: AsyncClient, db_session: AsyncSess
 
     me_resp = await app_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access}"})
     assert me_resp.status_code == 200
-    assert me_resp.json()["email"] == "tech1@mechmind.test"
+    assert me_resp.json()["email"] == "tech1@mechmind.example"
 
 
 @pytest.mark.integration
@@ -127,7 +127,7 @@ async def test_inactive_user_cannot_login(app_client: AsyncClient, db_session: A
     await app_client.post(
         "/api/v1/auth/register",
         json={
-            "email": "inactive@mechmind.test",
+            "email": "inactive@mechmind.example",
             "password": "InactivePass1!",
             "full_name": "Gone User",
             "role": "technician",
@@ -138,13 +138,13 @@ async def test_inactive_user_cannot_login(app_client: AsyncClient, db_session: A
     from sqlalchemy import select
     from app.models.user import User
 
-    result = await db_session.execute(select(User).where(User.email == "inactive@mechmind.test"))
+    result = await db_session.execute(select(User).where(User.email == "inactive@mechmind.example"))
     user = result.scalar_one()
     user.is_active = False
     await db_session.flush()
 
     login_resp = await app_client.post(
         "/api/v1/auth/login",
-        json={"email": "inactive@mechmind.test", "password": "InactivePass1!"},
+        json={"email": "inactive@mechmind.example", "password": "InactivePass1!"},
     )
     assert login_resp.status_code == 403

@@ -6,6 +6,7 @@ Skip in CI: pytest -m "not integration"
 from __future__ import annotations
 
 import os
+from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -28,7 +29,7 @@ async def _seed_admin_token(client: AsyncClient, db: AsyncSession) -> str:
     from app.models.user import User, UserRole
 
     user = User(
-        email="machines-admin@mechmind.test",
+        email=f"machines-admin-{uuid4().hex}@mechmind.example",
         password_hash=hash_password("AdminPass1!"),
         full_name="Machines Admin",
         role=UserRole.admin,
