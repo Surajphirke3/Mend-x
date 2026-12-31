@@ -4,6 +4,8 @@ export interface User {
   role: "admin" | "manager" | "technician";
   full_name: string | null;
   is_active: boolean;
+  /** Signed up, but not approved by an admin yet. */
+  waiting?: boolean;
 }
 
 export interface Machine {

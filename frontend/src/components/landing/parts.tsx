@@ -20,10 +20,10 @@ export function Go({ href, k, kind = "" }: { href: string; k: string; kind?: "" 
   );
 }
 
-export function Facts({ items }: { items: Fact[] }) {
+export function Facts({ items, three, more }: { items: Fact[]; three?: boolean; more?: boolean }) {
   const { t } = useLanguage();
   return (
-    <ul className="cards">
+    <ul className={`cards${three ? " three" : ""}${more ? " pc-only" : ""}`}>
       {items.map(([Icon, tint, title, text]) => (
         <li key={title}>
           <span className={`ic ${tint}`}>
@@ -73,14 +73,19 @@ export function Hero({ title, lead, children }: { title: string; lead: string; c
   );
 }
 
-export function Band({ title }: { title: string }) {
+export function Band({ title, lead, children, art }: { title: string; lead?: string; children?: React.ReactNode; art?: React.ReactNode }) {
   const { t } = useLanguage();
   const fix = useFixHref();
   return (
     <section className="sec band short" style={{ minHeight: "26rem" }}>
       <div className="wrap" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
-        <h2 className="h2" style={{ maxWidth: "13em" }}>{t(title)}</h2>
-        <Go href={fix} k="ui.fix" kind="btn3" />
+        <div className="col" style={{ flex: "1 1 320px", gap: 18 }}>
+          <h2 className="h2" style={{ maxWidth: "13em" }}>{t(title)}</h2>
+          {lead && <p className="lead" style={{ color: "#dce8f1" }}>{t(lead)}</p>}
+          {children && <div className="cta"><Go href={fix} k="ui.fix" kind="btn3" />{children}</div>}
+        </div>
+        {!children && <Go href={fix} k="ui.fix" kind="btn3" />}
+        {art && <div className="bandart">{art}</div>}
       </div>
     </section>
   );

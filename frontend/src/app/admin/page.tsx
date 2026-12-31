@@ -9,7 +9,7 @@ import ManualList from "@/components/admin/ManualList";
 import MachineForm from "@/components/admin/MachineForm";
 import SystemParts from "@/components/common/SystemParts";
 import Spinner from "@/components/ui/Spinner";
-import { deactivateMachine, getManuals, getUsers, reprocessManual } from "@/lib/api";
+import { approveUser, deactivateMachine, declineUser, getManuals, getUsers, reprocessManual } from "@/lib/api";
 import { useLanguage } from "@/lib/i18n/context";
 import { machineLabel, reloadMachines, useMachines } from "@/lib/machine";
 import type { Machine, Manual, User } from "@/lib/types";
@@ -33,6 +33,7 @@ function Admin() {
   const [users, setUsers] = useState<User[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [error, setError] = useState("");
+  const [deciding, setDeciding] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -68,16 +69,32 @@ function Admin() {
     }
   };
 
+  const decide = async (u: User, ok: boolean) => {
+    const ask = ok ? (u.role === "admin" ? "h.approveAsk" : "") : "h.declineAsk";
+    if (ask && !window.confirm(`${u.full_name || u.email}\n${u.email}\n\n${t(ask)}`)) return;
+    setError("");
+    setDeciding(u.id);
+    try {
+      await (ok ? approveUser(u.id) : declineUser(u.id));
+    } catch {
+      setError(t("h.actFail"));
+    }
+    // Load again either way: another admin may already have answered
+    await load();
+    setDeciding("");
+  };
+
+  const waiting = (users ?? []).filter((u) => u.waiting);
   const bad = (manuals ?? []).filter((m) => m.processing_status === "failed");
   const bare = manuals ? machines.filter((x) => !manuals.some((m) => m.machine_id === x.id)) : [];
-  const counts = [0, manuals?.length, ready ? machines.length : undefined, users?.length];
+  const counts = [0, manuals?.length, ready ? machines.length : undefined, users && users.length - waiting.length];
 
   return (
     <ConsoleLayout>
       <h1 className="pt">{t("ui.p.login.tabAdmin")}</h1>
       <div className="row" style={{ gap: 8 }} role="group" aria-label={t("ui.p.login.tabAdmin")}>
         {TABS.map((k, i) => (
-          <button key={k} type="button" className={`chip${i === tab ? " on" : ""}`} aria-pressed={i === tab} onClick={() => setTab(i)}>{t(k)}</button>
+          <button key={k} type="button" className={`chip${i === tab ? " on" : ""}`} aria-pressed={i === tab} onClick={() => setTab(i)}>{t(k)}{i === 3 && waiting.length > 0 && <span className="tag wait">{waiting.length}</span>}</button>
         ))}
       </div>
       {error && <p className="err" role="alert">{error}</p>}
@@ -103,6 +120,16 @@ function Admin() {
             <section className="card">
               <h2 className="h3" style={{ marginBottom: 14 }}>{t("h.attention")}</h2>
               <ul className="list">
+                {waiting.length > 0 && (
+                  <li style={{ flexWrap: "wrap" }}>
+                    <span className="ic ic-s sage"><UserIcon aria-hidden="true" /></span>
+                    <span style={{ flex: "1 1 180px", minWidth: 0 }}>
+                      <b className="clamp2" style={{ fontWeight: 600 }}>{waiting.map((u) => u.full_name || u.email).join(", ")}</b>
+                      <span className="mute small-t" style={{ display: "block" }}>{t("h.wants")}</span>
+                    </span>
+                    <button type="button" className="btn btn-s" onClick={() => setTab(3)}>{t("h.people")}</button>
+                  </li>
+                )}
                 {bare.map((m) => (
                   <li key={m.id} style={{ flexWrap: "wrap" }}>
                     <span className="ic ic-s honey"><Upload aria-hidden="true" /></span>
@@ -123,7 +150,7 @@ function Admin() {
                     <button type="button" className="btn btn2 btn-s" onClick={() => again(m)}>{t("ui.p.docs.reprocess")}</button>
                   </li>
                 ))}
-                {bare.length + bad.length === 0 && (
+                {bare.length + bad.length + waiting.length === 0 && (
                   <li style={{ color: "var(--done-i)", fontWeight: 600 }}><Check size={22} aria-hidden="true" />{t("h.allGood")}</li>
                 )}
               </ul>
@@ -173,8 +200,25 @@ function Admin() {
       )}
 
       {users && tab === 3 && (
-        <ul className="plain cards in">
-          {users.map((u) => (
+        <div className="col in" style={{ gap: 14 }}>
+        {waiting.map((u) => (
+          <section key={u.id} className="card col" style={{ gap: 14, opacity: deciding === u.id ? 0.5 : 1 }}>
+            <div className="flex items-start gap-4">
+              <span className={`ic ic-s ${u.role === "admin" ? "honey" : "sage"}`}><UserIcon aria-hidden="true" /></span>
+              <div className="min-w-0">
+                <h2 className="h3" style={{ overflowWrap: "anywhere" }}>{u.full_name || u.email}</h2>
+                <p className="mute small-t m0" style={{ overflowWrap: "anywhere" }}>{u.email}</p>
+                <p style={{ margin: "6px 0 0" }}>{u.role === "admin" ? t("h.wantsAdmin") : `${t("h.wants")} · ${t("h.role.technician")}`}</p>
+              </div>
+            </div>
+            <div className="row" style={{ gap: 10 }}>
+              <button type="button" className="btn btn-s" disabled={!!deciding} onClick={() => decide(u, true)}><Check aria-hidden="true" />{t("h.approve")}</button>
+              <button type="button" className="btn btn2 btn-s" disabled={!!deciding} onClick={() => decide(u, false)}>{t("h.decline")}</button>
+            </div>
+          </section>
+        ))}
+        <ul className="plain cards">
+          {users.filter((u) => !u.waiting).map((u) => (
             <li key={u.id} style={{ alignItems: "center", padding: 16 }}>
               <span className="ic ic-s sage"><UserIcon aria-hidden="true" /></span>
               <span className="flex-1 min-w-0">
@@ -189,6 +233,7 @@ function Admin() {
           ))}
           {users.length === 0 && <li><CircleAlert aria-hidden="true" />{t("h.noPeople")}</li>}
         </ul>
+        </div>
       )}
     </ConsoleLayout>
   );

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Check, ChevronDown, Copy, Lock, TriangleAlert } from "lucide-react";
+import ReadAloud from "@/components/common/ReadAloud";
 import { useLanguage } from "@/lib/i18n/context";
 import type { TroubleshootingResponse } from "@/lib/types";
 
@@ -15,7 +16,7 @@ interface Props {
 
 /** One answer: what is wrong, steps to tick off, and the manual pages they came from. */
 export default function AnswerCard({ response: r, done, onTick, onAsk }: Props) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
   const steps = r.corrective_steps ?? [];
   const causes = r.probable_causes ?? [];
@@ -51,7 +52,10 @@ export default function AnswerCard({ response: r, done, onTick, onAsk }: Props) 
       {steps.length > 0 && (
         <>
           <p className="note" style={{ alignItems: "center" }}><Lock size={22} style={{ flex: "none" }} aria-hidden="true" />{t("h.lockFirst")}</p>
-          <p className="m0" style={{ fontWeight: 600 }} aria-live="polite">{t("h.stepsDone").replace("{a}", String(done.length)).replace("{b}", String(steps.length))}</p>
+          <div className="row justify-between" style={{ gap: 10 }}>
+            <p className="m0" style={{ fontWeight: 600 }} aria-live="polite">{t("h.stepsDone").replace("{a}", String(done.length)).replace("{b}", String(steps.length))}</p>
+            <ReadAloud lang={language} lines={steps.flatMap((s) => (s.warning ? [s.warning, s.action] : [s.action]))} />
+          </div>
           <ol className="plain col" style={{ gap: 10 }}>
             {steps.map((s, i) => {
               const on = done.includes(i);

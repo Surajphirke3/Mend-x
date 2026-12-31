@@ -39,6 +39,7 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
         "/workflow",
         "/help",
         "/watch",
+        "/signup",
         "/inspector",
         "/demo",
       ].some(
@@ -71,6 +72,13 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
   return json as T;
 }
 
+/** The server answered, but said no. `status` tells why. */
+export class ServerError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+
 export async function login(email: string, password: string): Promise<void> {
   const res = await fetch(resolveUrl("/api/v1/auth/login"), {
     method: "POST",
@@ -86,11 +94,21 @@ export async function login(email: string, password: string): Promise<void> {
     } else if (Array.isArray(rawMsg) && rawMsg[0]?.msg) {
       msg = rawMsg[0].msg;
     }
-    throw new Error(msg);
+    throw new ServerError(msg, res.status);
   }
   const data = await res.json();
   localStorage.setItem("access_token", data.access_token);
   if (data.refresh_token) localStorage.setItem("refresh_token", data.refresh_token);
+}
+
+/** Ask for an account. It works once an admin approves it. */
+export async function signUp(body: { full_name: string; email: string; password: string; role: "technician" | "admin" }): Promise<void> {
+  const res = await fetch(resolveUrl("/api/v1/auth/signup"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new ServerError("Sign-up failed", res.status);
 }
 
 export function logout(): void {
@@ -100,6 +118,8 @@ export function logout(): void {
 
 export const getMe = (): Promise<User> => apiFetch<User>("/api/v1/auth/me");
 export const getUsers = (): Promise<User[]> => apiFetch<User[]>("/api/v1/auth/users");
+export const approveUser = (id: string): Promise<User> => apiFetch<User>(`/api/v1/auth/users/${id}/approve`, { method: "POST" });
+export const declineUser = (id: string): Promise<unknown> => apiFetch(`/api/v1/auth/users/${id}`, { method: "DELETE" });
 
 // backend: {success, data: {items: Machine[]}}
 export const getMachines = (): Promise<Machine[]> =>

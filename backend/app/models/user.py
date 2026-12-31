@@ -31,5 +31,10 @@ class User(BaseModel):
     manuals = relationship("Manual", back_populates="creator", foreign_keys="Manual.created_by")
     conversations = relationship("Conversation", back_populates="user")
 
+    @property
+    def waiting(self) -> bool:
+        """Signed up, but no admin has approved the account yet."""
+        return not self.is_active and self.last_login is None
+
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email!r} role={self.role}>"
