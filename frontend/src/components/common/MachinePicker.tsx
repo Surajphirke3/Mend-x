@@ -21,7 +21,7 @@ export default function MachinePicker({ label, plain = false }: { label?: string
 
   return (
     <div className={`relative ${plain ? "flex-none" : "min-w-0"}`} ref={ref}>
-      <button type="button" className={plain ? "btn btn2 btn-s" : "chip glass"} style={{ maxWidth: "100%" }} onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button type="button" className={plain ? "btn btn2 btn-s" : "chip"} style={{ maxWidth: "100%" }} onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className={plain ? "" : "mname"}>{label ?? (machine ? machineLabel(machine) : t("ui.p.search.allMachines"))}</span>
         <ChevronDown size={18} aria-hidden="true" />
       </button>

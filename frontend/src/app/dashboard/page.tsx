@@ -80,10 +80,10 @@ function Dashboard() {
   return (
     <ConsoleLayout>
       <section className="dash-hero">
-        <div className="col" style={{ gap: 14, alignItems: "flex-start" }}>
+        <div className="dash-ask">
           <h1 className="pt">{t("h.needFix")}</h1>
-          <p className="m0" style={{ fontSize: 18, color: "#dce8f1" }}>{t("ui.home.flow1")}</p>
-          <Link href="/fix" className="btn btn3" style={{ marginTop: 4 }}>
+          <p className="lead">{t("ui.home.flow1")}</p>
+          <Link href="/fix" className="btn" style={{ marginTop: 8 }}>
             {t("ui.fix")} <ArrowRight className="go" strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>
@@ -107,14 +107,10 @@ function Dashboard() {
               {ticks && ticks.total > 0 && (
                 <div>
                   <p style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 600 }}>{t("h.stepsDone").replace("{a}", String(doneCount)).replace("{b}", String(ticks.total))}</p>
-                  <div className="flex" style={{ gap: 6 }} aria-hidden="true">
-                    {Array.from({ length: ticks.total }, (_, i) => (
-                      <i key={i} style={{ flex: 1, height: 8, borderRadius: 4, background: i < doneCount ? "var(--done)" : "var(--num)" }} />
-                    ))}
-                  </div>
+                  <div className="bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (doneCount / ticks.total) * 100)}%` }} /></div>
                 </div>
               )}
-              <Link href={`/fix?c=${last.conversation_id}`} className="btn">
+              <Link href={`/fix?c=${last.conversation_id}`} className="btn" style={{ marginTop: "auto" }}>
                 {t("h.continue")} <ArrowRight className="go" strokeWidth={1.8} aria-hidden="true" />
               </Link>
             </>
@@ -145,7 +141,7 @@ function Dashboard() {
               </div>
             </div>
           </section>
-          <p className="note" style={{ borderRadius: 24, padding: "18px 22px", alignItems: "center" }}>
+          <p className="note" style={{ flex: 1, borderRadius: 24, padding: "18px 22px", alignItems: "center" }}>
             <Lock size={22} style={{ flex: "none" }} aria-hidden="true" />
             {t("h.lockFirst")}
           </p>
@@ -169,7 +165,7 @@ function Dashboard() {
               <li key={c.conversation_id} style={{ padding: "6px 0", gap: 4 }}>
                 <Link href={`/fix?c=${c.conversation_id}`} className="rowlink flex items-center flex-1 min-w-0" style={{ gap: 10, minHeight: 56, padding: "4px 8px", borderRadius: 14, color: "var(--ink)", textDecoration: "none" }}>
                   <span className="flex-1 min-w-0">
-                    <b className="clamp2" style={{ fontWeight: 600, lineHeight: 1.35 }}>{c.title}</b>
+                    <b className="clamp2" style={{ fontWeight: 500, lineHeight: 1.35 }}>{c.title}</b>
                     <span className="mute small-t">{where(c)}</span>
                   </span>
                   <ChevronRight size={20} style={{ flex: "none" }} aria-hidden="true" />

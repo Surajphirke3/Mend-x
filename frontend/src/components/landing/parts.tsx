@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, type LucideIcon } from "lucide-react";
+import Glyphs from "@/components/landing/Glyphs";
 import { useAuth } from "@/lib/auth-context";
 import { useLanguage } from "@/lib/i18n/context";
 
@@ -11,7 +12,7 @@ export type Fact = [icon: LucideIcon, tint: Tint, title: string, text: string];
 
 export const useFixHref = () => (useAuth().user ? "/fix" : "/login");
 
-export function Go({ href, k, kind = "" }: { href: string; k: string; kind?: "" | "btn2" | "btn3" }) {
+export function Go({ href, k, kind = "" }: { href: string; k: string; kind?: "" | "btn2" }) {
   const { t } = useLanguage();
   return (
     <Link href={href} className={`btn ${kind}`}>
@@ -20,10 +21,10 @@ export function Go({ href, k, kind = "" }: { href: string; k: string; kind?: "" 
   );
 }
 
-export function Facts({ items, three, more }: { items: Fact[]; three?: boolean; more?: boolean }) {
+export function Facts({ items, three }: { items: Fact[]; three?: boolean }) {
   const { t } = useLanguage();
   return (
-    <ul className={`cards${three ? " three" : ""}${more ? " pc-only" : ""}`}>
+    <ul className={`cards${three ? " three" : ""}`}>
       {items.map(([Icon, tint, title, text]) => (
         <li key={title}>
           <span className={`ic ${tint}`}>
@@ -60,40 +61,62 @@ export function OpenSteps({ items }: { items: [title: string, text: string][] })
   );
 }
 
-export function Hero({ title, lead, children }: { title: string; lead: string; children: React.ReactNode }) {
+export function Hero({ title, lead, art, children }: { title: string; lead: string; art?: React.ReactNode; children: React.ReactNode }) {
   const { t } = useLanguage();
   return (
-    <section className="sec first short">
-      <div className="wrap in" style={{ gap: 20, padding: "clamp(20px, 5vw, 64px) 0" }}>
-        <h1 className="h1" style={{ maxWidth: "14em" }}>{t(title)}</h1>
-        <p className="lead">{t(lead)}</p>
-        <div className="cta">{children}</div>
+    <section className="hero">
+      <Glyphs />
+      <div className="wrap">
+        <div className="hero-top">
+          <h1 className="h1 up">{t(title, title)}</h1>
+          <div className="hero-side up" style={{ "--k": 2 } as React.CSSProperties}>
+            <p className="lead">{t(lead)}</p>
+            <div className="cta">{children}</div>
+          </div>
+        </div>
+        {art && <div className="up" style={{ "--k": 4, marginTop: "clamp(36px, 4.4vw, 64px)" } as React.CSSProperties}>{art}</div>}
       </div>
     </section>
   );
 }
 
-export function Band({ title, lead, children, art }: { title: string; lead?: string; children?: React.ReactNode; art?: React.ReactNode }) {
+/** Heading of a section: a small label, the title, and a line beside it. */
+export function Head({ tag, title, lead, center }: { tag?: string; title: string; lead?: string; center?: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <div className={`head${center ? " center" : ""}`}>
+      <div>
+        {tag && <p className="eyebrow">{t(tag)}</p>}
+        <h2 className="h2">{t(title)}</h2>
+      </div>
+      {lead && <p className="lead">{t(lead)}</p>}
+    </div>
+  );
+}
+
+/** Last words of a page. It sits on top of the footer and reads as one card with it. */
+export function Band({ title, lead, children }: { title: string; lead?: string; children?: React.ReactNode }) {
   const { t } = useLanguage();
   const fix = useFixHref();
   return (
-    <section className="sec band short" style={{ minHeight: "26rem" }}>
-      <div className="wrap" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
-        <div className="col" style={{ flex: "1 1 320px", gap: 18 }}>
-          <h2 className="h2" style={{ maxWidth: "13em" }}>{t(title)}</h2>
-          {lead && <p className="lead" style={{ color: "#dce8f1" }}>{t(lead)}</p>}
-          {children && <div className="cta"><Go href={fix} k="ui.fix" kind="btn3" />{children}</div>}
+    <section className="closing">
+      <div className="closing-in">
+        <h2 className="h2">{t(title)}</h2>
+        <div className="col" style={{ gap: 20 }}>
+          {lead && <p className="lead">{t(lead)}</p>}
+          <div className="cta">
+            <Go href={fix} k="ui.fix" />
+            {children}
+          </div>
         </div>
-        {!children && <Go href={fix} k="ui.fix" kind="btn3" />}
-        {art && <div className="bandart">{art}</div>}
       </div>
     </section>
   );
 }
 
-export function Sec({ id, bg, short, children }: { id?: string; bg?: string; short?: boolean; children: React.ReactNode }) {
+export function Sec({ id, short, children }: { id?: string; short?: boolean; children: React.ReactNode }) {
   return (
-    <section id={id} className={`sec${short ? " short" : ""}`} style={bg ? { background: `var(--g-${bg})` } : undefined}>
+    <section id={id} className={`sec${short ? " short" : ""}`}>
       <div className="wrap">{children}</div>
     </section>
   );

@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Simple repair steps for factory machines, straight from the manual.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f9f8f7",
-    theme_color: "#e2ecf4",
+    background_color: "#f6f6f3",
+    theme_color: "#f6f6f3",
     icons: [
       {
         src: "/favicon.svg",

@@ -20,7 +20,7 @@ export default function NotFound() {
               <Go href="/" k="h.home" kind="btn2" />
             </div>
           </div>
-          <div><MachineArt decorative /></div>
+          <div className="art"><MachineArt decorative /></div>
         </div>
       </section>
     </LandingLayout>

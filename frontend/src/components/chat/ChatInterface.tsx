@@ -178,9 +178,9 @@ export default function ChatInterface({ conversationId, prompt = "", promptMachi
     <div className="col ask" style={{ gap: 18 }}>
       <h1 className="sr">{t("ui.fix")}</h1>
       {messages.map((m, i) => (
-        <div key={m.id} ref={i === count - 1 ? lastRow : undefined} style={{ scrollMarginTop: 72 }}>
+        <div key={m.id} className="col" ref={i === count - 1 ? lastRow : undefined} style={{ scrollMarginTop: 72 }}>
           {m.role === "user" ? (
-            <div className="card" style={{ background: "var(--g-ask)", padding: "16px 20px" }}>
+            <div className="asked" style={{ color: "var(--ink)" }}>
               <span className="mute small-t" style={{ fontWeight: 600 }}>{t("h.youAsked")}</span>
               <p style={{ margin: "2px 0 0", fontSize: 19, lineHeight: 1.4, fontWeight: 600, overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>{m.content}</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}

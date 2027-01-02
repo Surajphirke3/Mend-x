@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { BookOpen, Lock, ScanSearch, Wrench } from "lucide-react";
 import LandingLayout from "@/components/landing/LandingLayout";
-import { Band, Facts, Go, Sec, useFixHref } from "@/components/landing/parts";
+import { Band, Facts, Go, Head, Hero, Sec, useFixHref } from "@/components/landing/parts";
 import { useLanguage } from "@/lib/i18n/context";
 
 export default function ModelDetailClient() {
@@ -11,24 +11,23 @@ export default function ModelDetailClient() {
   const fix = useFixHref();
   return (
     <LandingLayout>
-      <section className="sec first">
-        <div className="wrap split" style={{ flexDirection: "row" }}>
-          <div className="col in" style={{ gap: 20 }}>
-            <h1 className="h1">Apex</h1>
-            <p className="lead">{t("h.apexP")}</p>
-            <div className="cta">
-              <Go href={fix} k="ui.p.search.ask" />
-              <Go href="/architecture" k="h.lookIn" kind="btn2" />
+      <Hero
+        title="Apex"
+        lead="h.apexP"
+        art={
+          <div className="art">
+            <div className="card" style={{ padding: 24 }}>
+              <Image src="/apex-light.png" alt="" width={420} height={420} priority className="dark:hidden" style={{ width: "min(100%, 420px)", height: "auto" }} />
+              <Image src="/apex-dark.png" alt="" width={420} height={420} className="hidden dark:block" style={{ width: "min(100%, 420px)", height: "auto" }} />
             </div>
           </div>
-          <div style={{ display: "grid", placeItems: "center" }}>
-            <Image src="/apex-light.png" alt="" width={420} height={420} priority className="dark:hidden" style={{ width: "min(100%, 420px)", height: "auto" }} />
-            <Image src="/apex-dark.png" alt="" width={420} height={420} className="hidden dark:block" style={{ width: "min(100%, 420px)", height: "auto" }} />
-          </div>
-        </div>
-      </section>
-      <Sec bg="warm">
-        <h2 className="h2">{t("h.apexDoes")}</h2>
+        }
+      >
+        <Go href={fix} k="ui.p.search.ask" />
+        <Go href="/architecture" k="h.lookIn" kind="btn2" />
+      </Hero>
+      <Sec>
+        <Head title="h.apexDoes" />
         <Facts items={[[BookOpen, "sky", "h.x1", "h.x1d"], [ScanSearch, "sage", "h.x2", "h.x2d"], [Wrench, "honey", "h.x3", "h.w3d"], [Lock, "coral", "h.t4", "h.x4d"]]} />
       </Sec>
       <Sec>

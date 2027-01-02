@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Camera, ChevronDown, CircleHelp, Globe, Lock } from "lucide-react";
 import LandingLayout from "@/components/landing/LandingLayout";
-import { Facts, Sec } from "@/components/landing/parts";
+import { Facts, Sec, Head } from "@/components/landing/parts";
+import Glyphs from "@/components/landing/Glyphs";
 import { useLanguage } from "@/lib/i18n/context";
 
 const CODES = ["E-04 / 104", "AL-24", "F30002", "HYD-LOW-01", "AXIS-LAG-08", "EMERG-STOP-00"];
@@ -19,12 +20,15 @@ export default function HelpPage() {
 
   return (
     <LandingLayout>
-      <section className="sec first short">
-        <div className="wrap in" style={{ gap: 20 }}>
-          <h1 className="h1">{t("ui.p.help.title")}</h1>
-          <p className="lead">{t("ui.p.help.lead")}</p>
+      <section className="hero">
+        <Glyphs />
+        <div className="wrap col" style={{ gap: 14 }}>
+          <div className="hero-top" style={{ marginBottom: "clamp(20px, 3vw, 40px)" }}>
+            <h1 className="h1 up">{t("ui.p.help.title")}</h1>
+            <p className="lead up">{t("ui.p.help.lead")}</p>
+          </div>
           <div className="card honey flex items-start" style={{ gap: 16, color: "var(--ink)" }}>
-            <span className="ic onw" style={{ color: "var(--honey-i)", background: "var(--card)" }}><Lock aria-hidden="true" /></span>
+            <span className="ic" style={{ color: "var(--honey-i)", background: "var(--card)" }}><Lock aria-hidden="true" /></span>
             <div className="min-w-0">
               <h2 className="h3">{t("ui.p.help.lotoH")}</h2>
               <p style={{ margin: "6px 0 0" }}>{t("ui.p.help.lotoText")}</p>
@@ -34,7 +38,7 @@ export default function HelpPage() {
         </div>
       </section>
       <Sec short>
-        <h2 className="h2">{t("ui.p.help.codesH")}</h2>
+        <Head title="ui.p.help.codesH" />
         <div>
           <label className="lbl" htmlFor="code-q">{t("ui.p.help.filter").replace(/(…|\.\.\.)$/, "")}</label>
           <input id="code-q" className="inp" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -61,7 +65,7 @@ export default function HelpPage() {
             {KEYS.map(([k, key]) => (
               <li key={k}>
                 <span className="flex-1">{t(k)}</span>
-                <kbd className="tag" style={{ fontFamily: "inherit" }}>{key}</kbd>
+                <kbd className="tag" style={{ fontFamily: "var(--font-mono)" }}>{key}</kbd>
               </li>
             ))}
           </ul>

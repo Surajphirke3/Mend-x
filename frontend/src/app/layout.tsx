@@ -1,12 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SessionProvider } from "@/lib/auth-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LanguageProvider } from "@/lib/i18n/context";
 
-// Downloaded once at build time and served with the site, so it also works without internet.
-const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-figtree", display: "swap" });
+// Served with the site, so the page also works without internet.
+const onest = localFont({ src: "./fonts/onest-latin-wght-normal.woff2", variable: "--font-onest", weight: "100 900", display: "swap" });
+const sometype = localFont({
+  src: [
+    { path: "./fonts/sometype-mono-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/sometype-mono-latin-500-normal.woff2", weight: "500" },
+  ],
+  variable: "--font-sometype",
+  display: "swap",
+});
 
 const SITE_URL = "https://mend-x.dimensitylabs.dev";
 const SITE_TITLE = "Mend-x | From failure to function";
@@ -62,7 +70,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#e2ecf4" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f6f6f3" };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -90,7 +98,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light" className={`light ${figtree.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`light ${onest.variable} ${sometype.variable}`} suppressHydrationWarning>
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
