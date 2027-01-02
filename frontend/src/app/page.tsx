@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Activity, BookOpen, Camera, Check, ChevronDown, CircleHelp, CircleMinus, ListChecks, Lock, MessageSquareText, MonitorSmartphone,
-  RotateCcw, Search, SlidersHorizontal, Upload, WifiOff, Wrench, X, type LucideIcon,
+  ArrowRight, BookOpen, Camera, Check, CircleHelp, CircleMinus, ListChecks, Lock, MonitorSmartphone, RotateCcw, Search, Upload, WifiOff, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import LandingLayout from "@/components/landing/LandingLayout";
-import { BookPile, FactoryScene, PageFound, StepScreen } from "@/components/landing/HomeArt";
-import { CodeFinder, CodeForm, SAMPLES, StopCost, TryRepair } from "@/components/landing/HomeTools";
-import { Band, Facts, Go, Sec, useFixHref, type Fact, type Tint } from "@/components/landing/parts";
+import Glyphs from "@/components/landing/Glyphs";
+import { AskArt, BookPile, FactoryScene, PageFound, StepScreen } from "@/components/landing/HomeArt";
+import { CodeFinder, SAMPLES, StopCost, TryRepair } from "@/components/landing/HomeTools";
+import { Band, Go, Head, Sec, useFixHref, type Fact, type Tint } from "@/components/landing/parts";
 import MachineArt, { BookArt } from "@/components/common/MachineArt";
 import { useLanguage } from "@/lib/i18n/context";
 
@@ -25,15 +25,11 @@ const HOW: [LucideIcon, Tint, string, string][] = [
 const WAYS = ["h.s1q", "h.s2short", "h.s3q"];
 const BY_HAND = ["h.b1", "h.b2", "h.b3"];
 const WITH_US = ["ui.home.flow1", "ui.home.flow3", "ui.home.flow4"];
-const WHAT: Fact[] = [
-  [MessageSquareText, "honey", "h.giveH", "h.giveD"],
-  [BookOpen, "sky", "h.readH", "h.readD"],
-  [ListChecks, "sage", "h.getH", "h.getD"],
-];
-const WHO: [LucideIcon, Tint, string, string, string[]][] = [
-  [Wrench, "honey", "h.techs", "h.techsD", ["h.wt1", "h.wt2", "h.wt3"]],
-  [Activity, "sage", "h.managers", "h.managersD", ["h.wm1", "h.wm2", "h.wm3"]],
-  [SlidersHorizontal, "sky", "h.admins", "h.adminsD", ["h.wa1", "h.wa2", "h.wa3"]],
+const WHAT = [["h.giveH", "h.giveD"], ["h.readH", "h.readD"], ["h.getH", "h.getD"]];
+const WHO: [title: string, text: string, does: string[]][] = [
+  ["h.techs", "h.techsD", ["h.wt1", "h.wt2", "h.wt3"]],
+  ["h.managers", "h.managersD", ["h.wm1", "h.wm2", "h.wm3"]],
+  ["h.admins", "h.adminsD", ["h.wa1", "h.wa2", "h.wa3"]],
 ];
 const FLOOR: Fact[] = [
   [MonitorSmartphone, "sky", "h.anyDevice", "h.fd1"],
@@ -61,150 +57,166 @@ export default function HomePage() {
   const { t } = useLanguage();
   const fix = useFixHref();
   const [sample, setSample] = useState(0);
-  const [code, setCode] = useState("F30002");
-  const find = (q: string) => {
-    setCode(q);
-    document.getElementById("codes")?.scrollIntoView();
-  };
 
   return (
     <LandingLayout>
-      <div className="home">
-      <section className="sec first">
-        <div className="wrap split" style={{ flexDirection: "row" }}>
-          <div className="col in" style={{ gap: 20 }}>
-            <h1 className="h1">
-              {t("ui.home.h1a")} {t("ui.home.h1b")}
+      <section className="hero">
+        <Glyphs />
+        <div className="wrap">
+          <div className="hero-top">
+            <h1 className="h1 up">
+              {t("ui.home.h1a")} <span className="rot">{t("ui.home.h1b")}</span>
             </h1>
-            <p className="lead">{t("ui.home.lead")}</p>
-            <CodeForm id="code-hero" onFind={find} />
-            <div className="cta">
-              <Go href={fix} k="ui.fix" />
-              <a href="#how" className="btn btn2">{t("ui.home.seeHow")}</a>
+            <div className="hero-side up" style={{ "--k": 2 } as React.CSSProperties}>
+              <p className="lead">{t("ui.home.lead")}</p>
+              <div className="cta">
+                <Go href={fix} k="ui.fix" />
+                <a href="#how" className="btn btn2">{t("ui.home.seeHow")}</a>
+              </div>
             </div>
           </div>
-          <HeroMachine />
-          <div className="col" style={{ flexBasis: "100%", gap: 14 }}>
-            <h2 className="h3">{t("h.waysH")}</h2>
-            <div className="three">
-              {SAMPLES.map(({ icon: Icon, tab }, i) => (
-                <a key={tab} href="#see" className="tile way" onClick={() => setSample(i)}>
-                  <span className={`ic ${(["sky", "honey", "coral"] as const)[i]}`}><Icon aria-hidden="true" /></span>
-                  <span>
-                    {t(tab)}
-                    <small className="clamp2">{t(WAYS[i])}</small>
-                  </span>
-                </a>
-              ))}
-            </div>
-            <p className="m0 mute row" style={{ gap: "4px 22px", fontSize: 16, paddingTop: 6 }}>
-              <b style={{ color: "var(--ink)", fontWeight: 600 }}>{t("ui.home.worksWith")}</b>
-              {BRANDS.map((b) => <span key={b}>{b}</span>)}
-            </p>
+          <div className="up" style={{ "--k": 4 } as React.CSSProperties}>
+            <CodeFinder />
           </div>
         </div>
       </section>
 
-      <Sec id="codes" bg="cool">
-        <div className="col" style={{ gap: 12 }}>
-          <h2 className="h2">{t("h.lkH")}</h2>
-          <p className="lead">{t("h.lkP")}</p>
+      <section className="band">
+        <div className="wrap">
+          <div className="teams">
+            <p>{t("ui.home.worksWith")}</p>
+            <ul>{BRANDS.map((b) => <li key={b}>{b}</li>)}</ul>
+          </div>
+          <h2 className="sr">{t("h.waysH")}</h2>
+          <div className="stats">
+            {SAMPLES.map(({ tab }, i) => (
+              <a key={tab} href="#see" onClick={() => setSample(i)}>
+                <b>{t(tab)} <ArrowRight size={28} strokeWidth={1.8} aria-hidden="true" /></b>
+                <span>{t(WAYS[i])}</span>
+              </a>
+            ))}
+          </div>
         </div>
-        <CodeFinder q={code} setQ={setCode} />
+      </section>
+
+      <Sec>
+        <Head title="h.whatH" lead="h.what2" />
+        <div className="bento">
+          <div className="bx wide full">
+            <p className="h3" style={{ fontSize: "clamp(22px, 2.3vw, 30px)" }}>{t("h.what1")}</p>
+            <HeroMachine />
+          </div>
+        </div>
+        <ol className="steps">
+          {WHAT.map(([title, text], i) => (
+            <li key={title}>
+              <div className="step-art" aria-hidden="true">{i === 0 ? <AskArt kind={0} /> : i === 1 ? <BookArt /> : <PageFound />}</div>
+              <span className="step-n">0{i + 1}</span>
+              <h3 className="h3">{t(title)}</h3>
+              <p>{t(text)}</p>
+            </li>
+          ))}
+        </ol>
       </Sec>
 
       <Sec>
-        <h2 className="h2">{t("ui.home.problemH")}</h2>
+        <Head tag="ui.home.problemTag" title="ui.home.problemH" lead="ui.home.factNote" />
         <Race />
-        <p className="mute small-t m0">{t("ui.home.factNote")}</p>
       </Sec>
 
-      <Sec bg="sage">
-        <div className="split">
-          <div className="col" style={{ gap: 20 }}>
-            <h2 className="h2">{t("h.whatH")}</h2>
-            <p className="m0" style={{ fontSize: 21, lineHeight: 1.5, fontWeight: 500 }}>{t("h.what1")}</p>
-            <p className="lead">{t("h.what2")}</p>
-          </div>
-          <div style={{ maxWidth: 460 }}><BookArt /></div>
-        </div>
-        <Facts items={WHAT} three more />
-      </Sec>
-
-      <Sec id="how" bg="warm">
-        <h2 className="h2">{t("ui.nav.how")}</h2>
+      <Sec id="how">
+        <Head tag="ui.home.stepsTag" title="ui.nav.how" />
         <How />
       </Sec>
 
       <Sec id="see">
-        <div className="col" style={{ gap: 12 }}>
-          <h2 className="h2">{t("h.tryH")}</h2>
-          <p className="lead">{t("h.tryP")}</p>
-        </div>
+        <Head tag="h.example" title="h.tryH" lead="h.tryP" />
         <TryRepair k={sample} setK={setSample} />
       </Sec>
 
-      <Sec bg="mix">
-        <div className="col" style={{ gap: 12 }}>
-          <h2 className="h2">{t("h.trustH")}</h2>
-          <p className="lead">{t("h.trustP")}</p>
-        </div>
-        <div className="two">
-          <Facts
-            items={[
-              [BookOpen, "sky", "h.t1", "h.t1d"],
-              [CircleHelp, "honey", "h.t2", "h.t2d"],
-              [CircleMinus, "coral", "h.t3", "h.t3d"],
-              [Lock, "sage", "h.t4", "h.t4d"],
-            ]}
-          />
-          <NotFound />
-        </div>
+      <Sec>
+        <Head title="h.trustH" lead="h.trustP" />
+        <ul className="bento">
+          <li className="bx wide">
+            <div>
+              <h3 className="h3">{t("h.t3")}</h3>
+              <p>{t("h.t3d")}</p>
+            </div>
+            <NotFound />
+          </li>
+          <li className="bx">
+            <span className="ic sky"><BookOpen aria-hidden="true" /></span>
+            <h3 className="h3" style={{ marginTop: "auto" }}>{t("h.t1")}</h3>
+            <p>{t("h.t1d")}</p>
+          </li>
+          <li className="bx half">
+            <span className="ic honey"><CircleHelp aria-hidden="true" /></span>
+            <h3 className="h3">{t("h.t2")}</h3>
+            <p>{t("h.t2d")}</p>
+          </li>
+          <li className="bx half ink">
+            <span className="ic sage"><Lock aria-hidden="true" /></span>
+            <h3 className="h3">{t("h.t4")}</h3>
+            <p>{t("h.t4d")}</p>
+          </li>
+        </ul>
       </Sec>
 
+      <Sec short>
+        <Head center title="h.c4" lead="h.c4d" />
+      </Sec>
+      <Languages />
+
       <Sec>
-        <h2 className="h2">{t("h.whoH")}</h2>
-        <ul className="three">
-          {WHO.map(([Icon, tint, title, text, does]) => (
-            <li key={title} className={`card who ${tint}`} style={{ color: "var(--ink)" }}>
-              <span className="ic" style={{ color: `var(--${tint}-i)` }}><Icon aria-hidden="true" /></span>
+        <Head title="h.whoH" />
+        <ul className="plans">
+          {WHO.map(([title, text, does], i) => (
+            <li key={title} className={`plan${i === 0 ? " star" : ""}`}>
               <div>
-                <h3 className="h3" style={{ fontSize: 24 }}>{t(title)}</h3>
-                <p style={{ margin: "6px 0 0" }}>{t(text)}</p>
+                <h3 className="h3" style={{ fontSize: 30 }}>{t(title)}</h3>
+                <p className="mute" style={{ margin: "8px 0 0" }}>{t(text)}</p>
               </div>
-              <Ticks keys={does} />
+              <div style={{ marginTop: "auto" }}><Ticks keys={does} /></div>
             </li>
           ))}
         </ul>
       </Sec>
 
-      <Sec bg="warm">
-        <div className="col" style={{ gap: 12 }}>
-          <h2 className="h2">{t("h.costH")}</h2>
-          <p className="lead">{t("h.costP")}</p>
-        </div>
+      <Sec>
+        <Head title="h.costH" lead="h.costP" />
         <StopCost />
       </Sec>
 
-      <Sec bg="cool">
-        <h2 className="h2">{t("ui.home.whyH")}</h2>
-        <FactoryScene />
-        <div className="floorfacts"><Facts items={FLOOR} three /></div>
+      <Sec>
+        <Head tag="ui.home.whyTag" title="ui.home.whyH" />
+        <div className="frame"><FactoryScene /></div>
+        <ul className="bento">
+          {FLOOR.map(([Icon, tint, title, text]) => (
+            <li key={title} className="bx">
+              <span className={`ic ${tint}`}><Icon aria-hidden="true" /></span>
+              <h3 className="h3">{t(title)}</h3>
+              <p>{t(text)}</p>
+            </li>
+          ))}
+        </ul>
       </Sec>
 
       <Sec>
         <div className="split">
-          <div className="card" style={{ background: "var(--g-ask)", borderRadius: 32, display: "grid", placeItems: "center" }}>
-            <Image src="/apex-light.png" alt="" width={340} height={340} className="dark:hidden" style={{ width: "min(100%, 340px)", height: "auto" }} />
-            <Image src="/apex-dark.png" alt="" width={340} height={340} className="hidden dark:block" style={{ width: "min(100%, 340px)", height: "auto" }} />
+          <div className="art">
+            <div className="card" style={{ padding: 24 }}>
+              <Image src="/apex-light.png" alt="" width={340} height={340} className="dark:hidden" style={{ width: "min(100%, 340px)", height: "auto" }} />
+              <Image src="/apex-dark.png" alt="" width={340} height={340} className="hidden dark:block" style={{ width: "min(100%, 340px)", height: "auto" }} />
+            </div>
           </div>
-          <div className="col" style={{ gap: 18, alignItems: "flex-start" }}>
-            <h2 className="h2">{t("ui.home.modelH")}</h2>
-            <p className="lead">
-              {t("ui.home.modelDesc")}
-            </p>
-            <div className="pc-only"><Ticks keys={["h.wt1", "h.t1", "h.t2", "h.t3"]} /></div>
-            <div className="cta">
+          <div className="col" style={{ gap: 20, alignItems: "flex-start" }}>
+            <div>
+              <p className="eyebrow">{t("ui.home.modelTag")}</p>
+              <h2 className="h2">{t("ui.home.modelH")}</h2>
+            </div>
+            <p className="lead">{t("ui.home.modelDesc")}</p>
+            <Ticks keys={["h.wt1", "h.t1", "h.t2", "h.t3"]} />
+            <div className="cta" style={{ marginTop: 8 }}>
               <Go href={fix} k="ui.apex.try" />
               <Go href="/models/apex" k="ui.home.learnApex" kind="btn2" />
             </div>
@@ -212,26 +224,20 @@ export default function HomePage() {
         </div>
       </Sec>
 
-      <Sec bg="sage">
-        <div className="split faq" style={{ alignItems: "flex-start" }}>
-          <div className="col" style={{ gap: 24 }}>
-            <h2 className="h2">{t("ui.home.faqH")}</h2>
-            <div className="card col" style={{ gap: 14, alignItems: "flex-start" }}>
-              <span className="ic honey"><CircleHelp aria-hidden="true" /></span>
-              <div>
-                <h3 className="h3">{t("h.moreH")}</h3>
-                <p className="mute" style={{ margin: "4px 0 0" }}>{t("h.moreP")}</p>
-              </div>
+      <Sec>
+        <div className="faq">
+          <div className="col" style={{ gap: 24, alignItems: "flex-start" }}>
+            <h2 className="h2" style={{ maxWidth: "12ch" }}>{t("ui.home.faqH")}</h2>
+            <div>
+              <h3 className="h3">{t("h.moreH")}</h3>
+              <p className="mute" style={{ margin: "6px 0 16px" }}>{t("h.moreP")}</p>
               <Go href="/help" k="ui.nav.help" kind="btn2" />
             </div>
           </div>
-          <section style={{ flexGrow: 2 }} aria-label={t("ui.home.faqH")}>
+          <section aria-label={t("ui.home.faqH")}>
             {FAQ.map(([q, a], i) => (
               <details key={q} className="qa" open={i === 0}>
-                <summary>
-                  {t(q)}
-                  <ChevronDown size={22} strokeWidth={1.8} aria-hidden="true" />
-                </summary>
+                <summary>{t(q)}</summary>
                 <p>{t(a)}</p>
               </details>
             ))}
@@ -239,11 +245,34 @@ export default function HomePage() {
         </div>
       </Sec>
 
-      <Band title="ui.home.ctaH" lead="h.ctaP" art={<MachineArt fixed decorative />}>
-        <Link href="/signup" className="btn" style={{ background: "rgba(255,255,255,.14)", boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.55)", color: "#fff" }}>{t("h.suTitle")}</Link>
+      <Band title="ui.home.ctaH" lead="h.ctaP">
+        <Link href="/signup" className="btn btn2">{t("h.suTitle")}</Link>
       </Band>
-      </div>
     </LandingLayout>
+  );
+}
+
+const HUES = ["rust", "sky", "teal", "green", "lilac", "sand"];
+
+/** The ten languages in two moving rows. Tap one to read the whole site in it. */
+function Languages() {
+  const { t, language, languages, setLanguage } = useLanguage();
+  const list = (hidden: boolean) => (
+    <ul key={String(hidden)} aria-hidden={hidden || undefined}>
+      {languages.map((l, i) => (
+        <li key={l.code}>
+          <button type="button" lang={l.code} tabIndex={hidden ? -1 : undefined} aria-pressed={l.code === language} onClick={() => setLanguage(l.code)} style={{ "--c": `var(--c-${HUES[i % HUES.length]})` } as React.CSSProperties}>
+            <i className="dot" /> {l.nativeName}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div role="group" aria-label={t("nav.language", "Language")} style={{ marginTop: "clamp(28px, 3vw, 44px)" }}>
+      <div className="marquee">{[list(false), list(true)]}</div>
+      <div className="marquee back" aria-hidden="true" inert>{[list(false), list(true)]}</div>
+    </div>
   );
 }
 
@@ -251,14 +280,14 @@ function HeroMachine() {
   const { t } = useLanguage();
   const [fixed, setFixed] = useState(false);
   return (
-    <div style={{ position: "relative" }}>
-      <MachineArt fixed={fixed} />
+    <div className="art" style={{ position: "relative" }}>
+      <div style={{ width: "min(100%, 440px)" }}><MachineArt fixed={fixed} /></div>
       <button
         type="button"
         className="chip"
         aria-pressed={fixed}
         onClick={() => setFixed(!fixed)}
-        style={{ position: "absolute", left: 0, top: 0, borderRadius: 24, fontSize: 15, maxWidth: "48%", ...(fixed ? { background: "#0f7f72", color: "#fff" } : null) }}
+        style={{ position: "absolute", left: 14, top: 14, maxWidth: "48%", ...(fixed ? { background: "#128a61", color: "#fff" } : null) }}
       >
         {fixed && <Check size={18} aria-hidden="true" />}
         {t(fixed ? "h.runAgain" : "h.tapFix")}
@@ -291,35 +320,33 @@ function Race() {
 
   return (
     <div ref={box}>
-      <div key={run} className={`two grow ${run === 0 ? "wait" : run > 0 ? "run" : ""}`}>
-        <div className="card col" style={{ gap: 20 }}>
-          <div className="row" style={{ gap: "4px 14px", alignItems: "baseline" }}>
-            <b style={{ fontSize: 32, lineHeight: 1.1 }}>{t("h.hours")}</b>
-            <span className="mute">{t("ui.home.fact2")}</span>
+      <div key={run} className={`plans ${run === 0 ? "wait" : run > 0 ? "run" : ""}`} style={{ "--n": 2 } as React.CSSProperties}>
+        <div className="plan">
+          <div>
+            <b className="price">{t("h.hours")}</b>
+            <p className="mute" style={{ margin: "8px 0 0" }}>{t("ui.home.fact2")}</p>
           </div>
-          <div aria-hidden="true" style={{ height: 20, borderRadius: 10, overflow: "hidden", background: "var(--num)" }}>
-            <div className="fillbar" style={{ height: "100%", borderRadius: 10, background: "linear-gradient(90deg, #f9edcf 0%, #edb9a3 100%)" }} />
-          </div>
+          <div className="track" aria-hidden="true"><div className="fillbar" /></div>
           <Ticks keys={BY_HAND} no />
           <BookPile />
         </div>
-        <div className="card sky col" style={{ gap: 20, color: "var(--ink)" }}>
-          <div className="flex items-center" style={{ gap: 18 }}>
-          <svg aria-hidden="true" width="80" height="80" viewBox="0 0 80 80" style={{ flex: "none" }}>
-            <circle cx="40" cy="40" r="32" fill="#fff" stroke="#c9d8e3" strokeWidth="7" />
-            <circle className="ring" cx="40" cy="40" r="32" fill="none" stroke="#0f7f72" strokeWidth="7" strokeLinecap="round" strokeDasharray="201.1" transform="rotate(-90 40 40)" />
-            <g className="hand">
-              <path d="M40 40V20" stroke="#153d5c" strokeWidth="4" strokeLinecap="round" />
-              <circle cx="40" cy="40" r="4" fill="#153d5c" />
-            </g>
-            <path className="okay" d="M29 41l8 8 15-17" fill="none" stroke="#0f7f72" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <div className="col">
-            <b style={{ fontSize: 32, lineHeight: 1.1, color: "var(--navy)" }}>{t("h.secs")}</b>
-            <span style={{ color: "var(--ink-2)" }}>{t("ui.home.fact3")}</span>
-            <span className="found" style={{ color: "var(--done-i)", fontWeight: 600 }}>{t("h.found")}</span>
+        <div className="plan star">
+          <div className="flex items-start justify-between" style={{ gap: 18 }}>
+            <div>
+              <b className="price">{t("h.secs")}</b>
+              <p className="mute" style={{ margin: "8px 0 0" }}>{t("ui.home.fact3")}</p>
+            </div>
+            <svg aria-hidden="true" width="64" height="64" viewBox="0 0 80 80" style={{ flex: "none" }}>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="var(--num)" strokeWidth="7" />
+              <circle className="ring" cx="40" cy="40" r="32" fill="none" stroke="var(--done)" strokeWidth="7" strokeLinecap="round" strokeDasharray="201.1" transform="rotate(-90 40 40)" />
+              <g className="hand">
+                <path d="M40 40V20" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" />
+                <circle cx="40" cy="40" r="4" fill="var(--ink)" />
+              </g>
+              <path className="okay" d="M29 41l8 8 15-17" fill="none" stroke="var(--done)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
-          </div>
+          <span className="tag ok found" style={{ alignSelf: "flex-start" }}>{t("h.found")}</span>
           <Ticks keys={WITH_US} />
           <PageFound />
         </div>
@@ -341,7 +368,7 @@ function How() {
       <ol className="plain col" style={{ gap: 12, justifyContent: "center" }}>
         {HOW.map(([Icon, tint, title, text], i) => (
           <li key={title}>
-            <button type="button" className={`tile w-full flex items-center gap-4${i === k ? " glass" : ""}`} aria-expanded={i === k} onClick={() => setK(i)}>
+            <button type="button" className="tile w-full flex items-center gap-4" style={i === k ? { boxShadow: "inset 0 0 0 2px var(--ink)" } : undefined} aria-expanded={i === k} onClick={() => setK(i)}>
               <span className={`ic ${tint}`}><Icon aria-hidden="true" /></span>
               <span style={{ fontSize: 19 }}>
                 {t(title)}
@@ -360,22 +387,26 @@ function How() {
 function NotFound() {
   const { t } = useLanguage();
   return (
-    <div className="card col pc-only" style={{ gap: 18, justifyContent: "center" }}>
-      <div className="stage col" style={{ padding: 20, borderRadius: 18, placeItems: "start", gap: 4 }}>
-        <b style={{ fontSize: 16, fontWeight: 600 }}>{t("h.youAsk")}</b>
-        <span style={{ fontSize: 22, lineHeight: 1.3, fontWeight: 700 }}>{t("h.alarm")} 999</span>
+    <div className="art" style={{ padding: 20 }}>
+      <div className="card col w-full" style={{ gap: 14, borderRadius: 18 }}>
+        <div className="flex items-baseline justify-between" style={{ gap: 12 }}>
+          <span className="mute small-t">{t("h.youAsk")}</span>
+          <b className="mono" style={{ fontWeight: 500 }}>{t("h.alarm")} 999</b>
+        </div>
+        <div>
+          <span className="mute small-t">{t("h.answers")}</span>
+          <p className="err flex items-center" style={{ gap: 12, marginTop: 6 }}><CircleMinus size={22} style={{ flex: "none" }} aria-hidden="true" />{t("h.notInManual")}</p>
+        </div>
+        <b style={{ fontWeight: 600 }}>{t("h.nfTry")}</b>
+        <ol className="plain col" style={{ gap: 10 }}>
+          {["h.nf1", "h.nf2", "h.nf3"].map((x, i) => (
+            <li key={x} className="flex items-start" style={{ gap: 12, fontSize: 16, lineHeight: 1.4 }}>
+              <span className="numdot">{i + 1}</span>
+              <span style={{ paddingTop: 4 }}>{t(x)}</span>
+            </li>
+          ))}
+        </ol>
       </div>
-      <b style={{ fontSize: 16, fontWeight: 600, color: "var(--navy)" }}>{t("h.answers")}</b>
-      <p className="err flex items-center" style={{ gap: 12 }}><CircleMinus size={22} style={{ flex: "none" }} aria-hidden="true" />{t("h.notInManual")}</p>
-      <h3 className="h3">{t("h.nfTry")}</h3>
-      <ol className="plain col" style={{ gap: 12 }}>
-        {["h.nf1", "h.nf2", "h.nf3"].map((x, i) => (
-          <li key={x} className="flex items-start" style={{ gap: 14, lineHeight: 1.4, fontWeight: 500 }}>
-            <span className="numdot">{i + 1}</span>
-            <span style={{ paddingTop: 4 }}>{t(x)}</span>
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }

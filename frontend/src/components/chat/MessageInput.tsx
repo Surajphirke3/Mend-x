@@ -187,7 +187,7 @@ function CameraSheet({ onPhoto, onClose }: { onPhoto: (data: string) => void; on
         {state === "fail" ? (
           <p className="err">{t("h.noCam")}</p>
         ) : (
-          <video ref={video} playsInline muted style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 18, background: "#203240" }} />
+          <video ref={video} playsInline muted style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 18, background: "#1b1816" }} />
         )}
         {state !== "fail" && (
           <button type="button" className="btn" onClick={shoot} disabled={state !== "on"}>

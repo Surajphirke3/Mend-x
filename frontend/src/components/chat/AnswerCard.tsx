@@ -35,11 +35,12 @@ export default function AnswerCard({ response: r, done, onTick, onAsk }: Props) 
 
   return (
     <article className="col in" style={{ gap: 14 }}>
-      <div className="card col" style={{ gap: 16 }}>
+      <div className="answer">
+      <div className="col" style={{ gap: 14, padding: "clamp(18px, 2.4vw, 26px)" }}>
         <div className="flex items-start gap-3">
           <div className="flex-1 min-w-0">
             {r.ocr_result?.error_code && <span className="tag wait" style={{ marginBottom: 8 }}>{r.ocr_result.error_code}</span>}
-            <h2 className="m0" style={{ fontSize: "clamp(20px, 2.4vw, 25px)", lineHeight: 1.35, fontWeight: 700, overflowWrap: "anywhere" }}>{r.summary}</h2>
+            <h2 className="m0" style={{ fontSize: "clamp(22px, 2.6vw, 28px)", lineHeight: 1.22, fontWeight: 600, letterSpacing: "-.03em", overflowWrap: "anywhere" }}>{r.summary}</h2>
           </div>
           <button type="button" className="icb" onClick={copy} aria-label={t(copied ? "ui.p.search.copied" : "ui.p.search.copy")}>
             {copied ? <Check size={22} className="tick" aria-hidden="true" /> : <Copy size={20} strokeWidth={1.8} aria-hidden="true" />}
@@ -50,18 +51,19 @@ export default function AnswerCard({ response: r, done, onTick, onAsk }: Props) 
       </div>
 
       {steps.length > 0 && (
-        <>
+        <div className="steps-in">
           <p className="note" style={{ alignItems: "center" }}><Lock size={22} style={{ flex: "none" }} aria-hidden="true" />{t("h.lockFirst")}</p>
-          <div className="row justify-between" style={{ gap: 10 }}>
+          <div className="row justify-between" style={{ gap: 10, padding: "4px 6px 0" }}>
             <p className="m0" style={{ fontWeight: 600 }} aria-live="polite">{t("h.stepsDone").replace("{a}", String(done.length)).replace("{b}", String(steps.length))}</p>
             <ReadAloud lang={language} lines={steps.flatMap((s) => (s.warning ? [s.warning, s.action] : [s.action]))} />
           </div>
-          <ol className="plain col" style={{ gap: 10 }}>
+          <div className="bar" style={{ margin: "0 6px 4px" }} aria-hidden="true"><i style={{ width: `${(Math.min(done.length, steps.length) / steps.length) * 100}%` }} /></div>
+          <ol className="plain col" style={{ gap: 8 }}>
             {steps.map((s, i) => {
               const on = done.includes(i);
               return (
                 <li key={i}>
-                  <button type="button" className="tile w-full flex items-start gap-4" style={on ? { background: "var(--done-bg)", color: "var(--done-i)" } : undefined} aria-pressed={on} onClick={() => onTick(i)}>
+                  <button type="button" className={`tile w-full flex items-start gap-4${on ? " isdone" : ""}`} aria-pressed={on} onClick={() => onTick(i)}>
                     <span className={`numdot${on ? " ok" : ""}`}>{on ? <Check size={18} className="tick" aria-hidden="true" /> : i + 1}</span>
                     <span className="min-w-0" style={{ paddingTop: 3, fontSize: 18, lineHeight: 1.4, overflowWrap: "anywhere" }}>
                       {s.action}
@@ -78,8 +80,9 @@ export default function AnswerCard({ response: r, done, onTick, onAsk }: Props) 
             })}
           </ol>
           {finished && <p className="okbox in" role="status"><Check size={22} className="tick" aria-hidden="true" />{t("h.allDone")}</p>}
-        </>
+        </div>
       )}
+      </div>
 
       {causes.length > 0 && (
         <details className="qa">

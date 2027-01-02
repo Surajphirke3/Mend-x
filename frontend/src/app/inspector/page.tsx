@@ -636,7 +636,7 @@ export default function TechnicalInspectorPage() {
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Tracer Pace:
               </span>
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
+              <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
                 {(["presentation", "standard", "rapid"] as SpeedMode[]).map((mode) => (
                   <button
                     key={mode}

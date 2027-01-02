@@ -30,7 +30,7 @@ const TABS: Item[] = [
 
 /**
  * Shell for the app pages. Computers get a side menu, phones get tabs at the
- * bottom. The header shrinks and stays on both.
+ * bottom. The header stays on both.
  */
 export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -60,7 +60,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
     <div className="shell">
       <aside className="side">
         <Logo href="/dashboard" />
-        <nav className="col" style={{ gap: 6 }} aria-label="Mend-x">
+        <nav className="col" style={{ gap: 2 }} aria-label="Mend-x">
           {[HOME, ...TABS].map(link)}
         </nav>
         <div className="col" style={{ gap: 2, marginTop: "auto", paddingTop: 20 }}>

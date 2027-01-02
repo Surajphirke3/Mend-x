@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import LandingLayout from "@/components/landing/LandingLayout";
 import MachineArt from "@/components/common/MachineArt";
@@ -21,8 +21,8 @@ export default function SignInFrame({ mode, title, ready, onSubmit, children }: 
       <section className="sec first" style={{ alignItems: "flex-start" }}>
         <div className="wrap login">
           <div className="login-side">
-            <div style={{ maxWidth: 440 }}><MachineArt fixed={ready} decorative /></div>
-            <p className="h2 big" style={{ margin: "20px 0" }}>{t(SIDE[mode].big)}</p>
+            <div className="art"><MachineArt fixed={ready} decorative /></div>
+            <p className="h2" style={{ margin: "28px 0 20px", fontSize: "clamp(30px, 3vw, 42px)" }}>{t(SIDE[mode].big)}</p>
             <ul className="plain col" style={{ gap: 14 }}>
               {SIDE[mode].list.map((k) => (
                 <li key={k} className="flex items-start gap-3" style={{ fontSize: 18 }}>
@@ -35,7 +35,7 @@ export default function SignInFrame({ mode, title, ready, onSubmit, children }: 
           <form className="card col login-card" onSubmit={onSubmit} noValidate>
             <div className="flex items-center justify-between gap-3">
               <h1 className="pt min-w-0" style={{ fontSize: "clamp(28px, 8vw, 34px)" }}>{title}</h1>
-              <span className="login-mini"><MachineArt fixed={ready} decorative /></span>
+              <span className="art login-mini"><MachineArt fixed={ready} decorative /></span>
             </div>
             {children}
           </form>
@@ -48,9 +48,9 @@ export default function SignInFrame({ mode, title, ready, onSubmit, children }: 
 export function ModePicker({ mode, onChange }: { mode: LoginMode; onChange: (m: LoginMode) => void }) {
   const { t } = useLanguage();
   return (
-    <div className="tiles2" style={{ gap: 8 }}>
+    <div className="seg" style={{ "--n": 2, "--i": mode === "admin" ? 1 : 0 } as CSSProperties}>
       {(["technician", "admin"] as const).map((m) => (
-        <button key={m} type="button" className={`chip${m === mode ? " on" : ""}`} style={{ minHeight: 54, padding: "6px 8px" }} aria-pressed={m === mode} onClick={() => onChange(m)}>
+        <button key={m} type="button" className={`chip${m === mode ? " on" : ""}`} aria-pressed={m === mode} onClick={() => onChange(m)}>
           {t(m === "admin" ? "ui.p.login.tabAdmin" : "ui.p.login.tabTech")}
         </button>
       ))}

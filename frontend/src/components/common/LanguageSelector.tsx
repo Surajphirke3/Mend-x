@@ -13,7 +13,7 @@ export default function LanguageSelector({ variant = "pill", direction = "down" 
     <div className="relative" ref={ref}>
       <button
         type="button"
-        className={variant === "pill" ? "chip glass hb" : "icb"}
+        className={variant === "pill" ? "chip hb" : "icb"}
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`${t("nav.language", "Language")}: ${currentMeta.nativeName}`}
